@@ -152,3 +152,12 @@ the repo was checked by grep: it references `/api/me`, `/api/jobs/accepted`,
 `/api/jobs/mine`, builds `/api/jobs/<id>/complete` and `/api/jobs/<id>/confirm`
 from the job id, reads `ikag_token`, and contains the "Mark Done", "Confirm",
 "Job marked done", "Job confirmed", and "Sign in needed" strings.
+
+## QEN verification (Dec 2, 2026 — independent re-test on branch aci-005-complete-confirm)
+
+- PR #4 confirmed OPEN before merge: head `aci-005-complete-confirm`, 6 files as listed.
+- QEN re-ran the flows live on port 3000: GET /my-jobs.html 200; happy path open → accepted → completed → confirmed (statuses shown at each step); complete open job → 409; confirm open job → 409; non-owner Client confirm → 403; re-complete / re-confirm → 409; no token → 401; missing job → 404; Client completing → 403; Guy confirming → 403; /mine showed both jobs confirmed; /accepted empty; db.json held both jobs confirmed. Results match the AIW's record exactly.
+- One correction during QEN testing (my test error, not an app bug): a first targeted re-test of the non-worker-complete rule ran the server from main, where the complete endpoint does not exist yet — it returned 404. Re-ran on the branch: Guy 2 completing an ACCEPTED job he did not pick up → 403, "Only the guy who picked up this job can mark it done." — matches the AIW's E1 exactly.
+- Server stopped after tests; port 3000 free; db.json reset; back on main, tree clean.
+- PR #4 merged by QEN (`964e16b`), branch deleted.
+- **VERDICT: ACI-005 VERIFIED.** Next: ACI-006.
