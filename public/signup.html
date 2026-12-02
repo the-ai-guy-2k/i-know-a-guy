@@ -1,0 +1,727 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>I Know A Guy — Sign Up</title>
+    <style>
+      :root {
+        --navy: #182941;
+        --navy-deep: #101c2e;
+        --gold: #cda140;
+        --gold-dark: #a97f27;
+        --bg: #f2f4f7;
+        --card: #ffffff;
+        --ink: #16222f;
+        --muted: #5c6b7a;
+        --line: #d9dfe6;
+        --field-bg: #f7f9fb;
+        --error: #b3261e;
+        --error-bg: #fdf0ef;
+        --success: #1e6b3a;
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0c1420;
+          --card: #182941;
+          --ink: #eef2f6;
+          --muted: #a7b4c2;
+          --line: #33445c;
+          --field-bg: #101c2e;
+          --error: #ff9d97;
+          --error-bg: #3a1d1b;
+          --success: #7fd6a0;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        line-height: 1.45;
+      }
+      .page {
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 0 16px 40px;
+      }
+
+      /* ---------- Brand header ---------- */
+      .brand {
+        width: 100%;
+        max-width: 460px;
+        text-align: center;
+        padding: 40px 8px 26px;
+      }
+      .brand-mark {
+        width: 56px; height: 56px;
+        margin: 0 auto 14px;
+        border-radius: 16px;
+        background: var(--navy);
+        display: flex; align-items: center; justify-content: center;
+      }
+      @media (prefers-color-scheme: dark) {
+        .brand-mark { background: var(--gold); }
+      }
+      .brand-mark svg { display: block; }
+      .brand h1 {
+        margin: 0;
+        font-size: 30px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: var(--navy);
+      }
+      @media (prefers-color-scheme: dark) {
+        .brand h1 { color: var(--ink); }
+      }
+      .brand p {
+        margin: 6px 0 0;
+        font-size: 16px;
+        color: var(--muted);
+      }
+
+      /* ---------- Card ---------- */
+      .card {
+        width: 100%;
+        max-width: 460px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        padding: 28px 24px 24px;
+        box-shadow: 0 10px 30px rgba(24, 41, 65, 0.08);
+      }
+      .card h2 {
+        margin: 0 0 4px;
+        font-size: 21px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+      .card .sub {
+        margin: 0 0 22px;
+        font-size: 14.5px;
+        color: var(--muted);
+      }
+
+      /* ---------- Fields ---------- */
+      .field { margin-bottom: 16px; }
+      .field label {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 6px;
+      }
+      .field input {
+        width: 100%;
+        min-height: 52px;
+        padding: 13px 14px;
+        font-size: 16px;
+        font-family: inherit;
+        color: var(--ink);
+        background: var(--field-bg);
+        border: 1.5px solid var(--line);
+        border-radius: var(--radius);
+        appearance: none;
+        -webkit-appearance: none;
+      }
+      .field input:focus {
+        outline: none;
+        border-color: var(--navy);
+        background: var(--card);
+        box-shadow: 0 0 0 3px rgba(205, 161, 64, 0.35);
+      }
+      @media (prefers-color-scheme: dark) {
+        .field input:focus { border-color: var(--gold); }
+      }
+      .field input.invalid { border-color: var(--error); }
+      .field .err {
+        display: none;
+        margin-top: 6px;
+        font-size: 13.5px;
+        color: var(--error);
+      }
+      .field .err.show { display: block; }
+      .row { display: flex; gap: 12px; }
+      .row .field { flex: 1; min-width: 0; }
+      @media (max-width: 380px) {
+        .row { flex-direction: column; gap: 0; }
+      }
+
+      /* ---------- Optional toggle ---------- */
+      .optional-toggle {
+        width: 100%;
+        min-height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 10px 2px;
+        background: none;
+        border: none;
+        border-top: 1px solid var(--line);
+        font: inherit;
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--navy);
+        cursor: pointer;
+        text-align: left;
+      }
+      @media (prefers-color-scheme: dark) {
+        .optional-toggle { color: var(--gold); }
+      }
+      .optional-toggle .note {
+        font-weight: 400;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .optional-toggle .chev { flex: none; transition: transform 0.18s ease; }
+      .optional-toggle[aria-expanded="true"] .chev { transform: rotate(180deg); }
+      .optional-body { padding-top: 6px; }
+      .optional-body[hidden] { display: none; }
+
+      /* ---------- Step heading ---------- */
+      .step-head {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        margin: 26px 0 12px;
+      }
+      .step-head .step-num {
+        flex: none;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        color: var(--gold-dark);
+      }
+      @media (prefers-color-scheme: dark) {
+        .step-head .step-num { color: var(--gold); }
+      }
+      .step-head h3 {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 700;
+      }
+
+      /* ---------- Role cards ---------- */
+      .roles { display: flex; flex-direction: column; gap: 12px; }
+      .role-card {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        width: 100%;
+        min-height: 76px;
+        padding: 16px;
+        text-align: left;
+        font: inherit;
+        color: var(--ink);
+        background: var(--field-bg);
+        border: 2px solid var(--line);
+        border-radius: var(--radius);
+        cursor: pointer;
+      }
+      .role-card .radio {
+        flex: none;
+        width: 24px; height: 24px;
+        border-radius: 50%;
+        border: 2px solid var(--line);
+        background: var(--card);
+        position: relative;
+      }
+      .role-card.selected {
+        border-color: var(--navy);
+        background: var(--card);
+        box-shadow: 0 0 0 3px rgba(205, 161, 64, 0.30);
+      }
+      @media (prefers-color-scheme: dark) {
+        .role-card.selected { border-color: var(--gold); }
+      }
+      .role-card.selected .radio { border-color: var(--navy); }
+      @media (prefers-color-scheme: dark) {
+        .role-card.selected .radio { border-color: var(--gold); }
+      }
+      .role-card.selected .radio::after {
+        content: "";
+        position: absolute;
+        inset: 4px;
+        border-radius: 50%;
+        background: var(--gold);
+      }
+      .role-card .role-title { font-size: 17px; font-weight: 700; display: block; }
+      .role-card .role-desc { font-size: 14px; color: var(--muted); display: block; margin-top: 2px; }
+      .roles-err {
+        display: none;
+        margin-top: 8px;
+        font-size: 13.5px;
+        color: var(--error);
+      }
+      .roles-err.show { display: block; }
+
+      /* ---------- Buttons & messages ---------- */
+      .submit {
+        width: 100%;
+        min-height: 56px;
+        margin-top: 22px;
+        padding: 14px 20px;
+        font: inherit;
+        font-size: 17px;
+        font-weight: 700;
+        color: #ffffff;
+        background: var(--navy);
+        border: none;
+        border-radius: var(--radius);
+        cursor: pointer;
+      }
+      .submit:active { background: var(--navy-deep); }
+      .submit:disabled { opacity: 0.6; cursor: default; }
+      @media (prefers-color-scheme: dark) {
+        .submit { background: var(--gold); color: var(--navy-deep); }
+        .submit:active { background: var(--gold-dark); }
+      }
+      .form-error {
+        display: none;
+        margin-bottom: 18px;
+        padding: 12px 14px;
+        border-radius: 10px;
+        background: var(--error-bg);
+        color: var(--error);
+        font-size: 14.5px;
+        font-weight: 500;
+      }
+      .form-error.show { display: block; }
+      .switch-line {
+        margin: 20px 0 0;
+        text-align: center;
+        font-size: 14.5px;
+        color: var(--muted);
+      }
+      .switch-line button {
+        min-height: 36px;
+        padding: 6px 4px;
+        background: none;
+        border: none;
+        font: inherit;
+        font-size: 14.5px;
+        font-weight: 700;
+        color: var(--navy);
+        cursor: pointer;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      @media (prefers-color-scheme: dark) {
+        .switch-line button { color: var(--gold); }
+      }
+
+      /* ---------- Confirmation ---------- */
+      .confirm { text-align: center; padding: 12px 4px 8px; }
+      .confirm .check {
+        width: 72px; height: 72px;
+        margin: 6px auto 20px;
+        border-radius: 50%;
+        background: rgba(205, 161, 64, 0.16);
+        display: flex; align-items: center; justify-content: center;
+      }
+      .confirm h2 { font-size: 24px; margin: 0 0 8px; }
+      .confirm p { margin: 0; font-size: 16px; color: var(--muted); }
+      .confirm .who {
+        margin-top: 18px;
+        padding-top: 18px;
+        border-top: 1px solid var(--line);
+        font-size: 14.5px;
+        color: var(--muted);
+      }
+      .confirm .who strong { color: var(--ink); }
+      [hidden] { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <header class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#CDA140" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 13.5 4.6 8.9A2 2 0 0 1 6.5 7.5h11a2 2 0 0 1 1.9 1.4L21 13.5" />
+            <path d="M3 13.5h18V18a1 1 0 0 1-1 1h-1.2a1 1 0 0 1-1-1v-.6H6.2V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-4.5Z" />
+            <circle cx="7.2" cy="14.8" r="0.6" fill="#CDA140" />
+            <circle cx="16.8" cy="14.8" r="0.6" fill="#CDA140" />
+          </svg>
+        </div>
+        <h1>I Know A Guy</h1>
+        <p>Mobile car detailing, on demand.</p>
+      </header>
+
+      <main class="card">
+        <!-- ============ SIGN UP ============ -->
+        <section id="signupView">
+          <h2>Create your account</h2>
+          <p class="sub">Book a detail, or get booked for one.</p>
+
+          <div class="form-error" id="signupError" role="alert"></div>
+
+          <form id="signupForm" novalidate>
+            <div class="step-head" style="margin-top:0">
+              <span class="step-num">STEP 1</span>
+              <h3>Your details</h3>
+            </div>
+
+            <div class="row">
+              <div class="field">
+                <label for="firstName">First name</label>
+                <input id="firstName" name="firstName" type="text" autocomplete="given-name" />
+                <p class="err" id="err-firstName"></p>
+              </div>
+              <div class="field">
+                <label for="lastName">Last name</label>
+                <input id="lastName" name="lastName" type="text" autocomplete="family-name" />
+                <p class="err" id="err-lastName"></p>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="email">Email</label>
+              <input id="email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" />
+              <p class="err" id="err-email"></p>
+            </div>
+
+            <div class="field">
+              <label for="phone">Phone</label>
+              <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" />
+              <p class="err" id="err-phone"></p>
+            </div>
+
+            <div class="field">
+              <label for="password">Password</label>
+              <input id="password" name="password" type="password" autocomplete="new-password" />
+              <p class="err" id="err-password"></p>
+            </div>
+
+            <div class="field">
+              <label for="confirm">Confirm password</label>
+              <input id="confirm" name="confirm" type="password" autocomplete="new-password" />
+              <p class="err" id="err-confirm"></p>
+            </div>
+
+            <button type="button" class="optional-toggle" id="optionalToggle" aria-expanded="false" aria-controls="optionalBody">
+              <span>Optional <span class="note">— date of birth &amp; address</span></span>
+              <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="optional-body" id="optionalBody" hidden>
+              <div class="field">
+                <label for="dob">Date of birth</label>
+                <input id="dob" name="dob" type="date" autocomplete="bday" />
+              </div>
+              <div class="field" style="margin-bottom:4px">
+                <label for="address">Address</label>
+                <input id="address" name="address" type="text" autocomplete="street-address" />
+              </div>
+            </div>
+
+            <div class="step-head">
+              <span class="step-num">STEP 2</span>
+              <h3>How will you use the app?</h3>
+            </div>
+
+            <div class="roles" role="radiogroup" aria-label="Choose your role">
+              <button type="button" class="role-card" data-role="guy" role="radio" aria-checked="false">
+                <span class="radio" aria-hidden="true"></span>
+                <span>
+                  <span class="role-title">I'm a Guy</span>
+                  <span class="role-desc">I do detailing jobs</span>
+                </span>
+              </button>
+              <button type="button" class="role-card" data-role="client" role="radio" aria-checked="false">
+                <span class="radio" aria-hidden="true"></span>
+                <span>
+                  <span class="role-title">I'm a Client</span>
+                  <span class="role-desc">I book detailing</span>
+                </span>
+              </button>
+            </div>
+            <p class="roles-err" id="err-role">Choose whether you're a Guy or a Client.</p>
+
+            <button type="submit" class="submit" id="signupSubmit">Create account</button>
+          </form>
+
+          <p class="switch-line">Already have an account?
+            <button type="button" id="showLogin">Log in</button>
+          </p>
+        </section>
+
+        <!-- ============ LOG IN ============ -->
+        <section id="loginView" hidden>
+          <h2>Welcome back</h2>
+          <p class="sub">Log in to your I Know A Guy account.</p>
+
+          <div class="form-error" id="loginError" role="alert"></div>
+
+          <form id="loginForm" novalidate>
+            <div class="field">
+              <label for="loginEmail">Email</label>
+              <input id="loginEmail" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" />
+              <p class="err" id="err-loginEmail"></p>
+            </div>
+            <div class="field">
+              <label for="loginPassword">Password</label>
+              <input id="loginPassword" name="password" type="password" autocomplete="current-password" />
+              <p class="err" id="err-loginPassword"></p>
+            </div>
+            <button type="submit" class="submit" id="loginSubmit">Log in</button>
+          </form>
+
+          <p class="switch-line">New to I Know A Guy?
+            <button type="button" id="showSignup">Create an account</button>
+          </p>
+        </section>
+
+        <!-- ============ CONFIRMATION ============ -->
+        <section id="confirmView" class="confirm" hidden>
+          <div class="check" aria-hidden="true">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#CDA140" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          </div>
+          <h2 id="confirmHeadline">You're in.</h2>
+          <p id="confirmSub"></p>
+          <p class="who" id="confirmWho"></p>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var signupView = document.getElementById("signupView");
+        var loginView = document.getElementById("loginView");
+        var confirmView = document.getElementById("confirmView");
+
+        /* ---------- view switching ---------- */
+        function show(view) {
+          signupView.hidden = view !== "signup";
+          loginView.hidden = view !== "login";
+          confirmView.hidden = view !== "confirm";
+          window.scrollTo(0, 0);
+        }
+        document.getElementById("showLogin").addEventListener("click", function () { show("login"); });
+        document.getElementById("showSignup").addEventListener("click", function () { show("signup"); });
+
+        /* ---------- field error helpers ---------- */
+        function setError(input, errEl, message) {
+          if (message) {
+            errEl.textContent = message;
+            errEl.classList.add("show");
+            input.classList.add("invalid");
+            input.setAttribute("aria-invalid", "true");
+          } else {
+            errEl.textContent = "";
+            errEl.classList.remove("show");
+            input.classList.remove("invalid");
+            input.removeAttribute("aria-invalid");
+          }
+        }
+        function wireLiveClear(input, errEl) {
+          input.addEventListener("input", function () { setError(input, errEl, ""); });
+        }
+
+        function isValidEmail(value) {
+          return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+        }
+
+        /* ---------- optional section ---------- */
+        var toggle = document.getElementById("optionalToggle");
+        var optionalBody = document.getElementById("optionalBody");
+        toggle.addEventListener("click", function () {
+          var open = toggle.getAttribute("aria-expanded") === "true";
+          toggle.setAttribute("aria-expanded", String(!open));
+          optionalBody.hidden = open;
+        });
+
+        /* ---------- role selection ---------- */
+        var selectedRole = null;
+        var roleCards = Array.prototype.slice.call(document.querySelectorAll(".role-card"));
+        var roleErr = document.getElementById("err-role");
+        roleCards.forEach(function (card) {
+          card.addEventListener("click", function () {
+            selectedRole = card.getAttribute("data-role");
+            roleCards.forEach(function (c) {
+              var on = c === card;
+              c.classList.toggle("selected", on);
+              c.setAttribute("aria-checked", String(on));
+            });
+            roleErr.classList.remove("show");
+          });
+        });
+
+        /* ---------- confirmation ---------- */
+        function roleLabel(role) {
+          return String(role || "").toLowerCase() === "client" ? "Client" : "Guy";
+        }
+        function showConfirmation(user, isLogin) {
+          var first = (user && user.firstName) || "";
+          var label = roleLabel(user && user.role);
+          document.getElementById("confirmHeadline").textContent =
+            first ? "You're in, " + first + "." : "You're in.";
+          document.getElementById("confirmSub").textContent =
+            (isLogin ? "Logged in as " : "Signed up as ") + (label === "Client" ? "a Client." : "a Guy.");
+          var who = document.getElementById("confirmWho");
+          if (user && (user.firstName || user.lastName || user.email)) {
+            var name = [user.firstName, user.lastName].filter(Boolean).join(" ");
+            who.innerHTML = "";
+            var strong = document.createElement("strong");
+            strong.textContent = name;
+            who.appendChild(strong);
+            if (user.email) who.appendChild(document.createTextNode(" · " + user.email));
+            who.hidden = false;
+          } else {
+            who.hidden = true;
+          }
+          show("confirm");
+        }
+
+        function handleAuthResponse(res, data, isLogin) {
+          if (res.ok && data && data.token) {
+            try { localStorage.setItem("ikag_token", data.token); } catch (e) { /* storage unavailable */ }
+            showConfirmation(data.user || {}, isLogin);
+            return true;
+          }
+          return false;
+        }
+
+        /* ---------- sign up ---------- */
+        var signupForm = document.getElementById("signupForm");
+        var signupError = document.getElementById("signupError");
+        var signupSubmit = document.getElementById("signupSubmit");
+
+        var fields = {
+          firstName: document.getElementById("firstName"),
+          lastName: document.getElementById("lastName"),
+          email: document.getElementById("email"),
+          phone: document.getElementById("phone"),
+          password: document.getElementById("password"),
+          confirm: document.getElementById("confirm")
+        };
+        Object.keys(fields).forEach(function (key) {
+          wireLiveClear(fields[key], document.getElementById("err-" + key));
+        });
+
+        signupForm.addEventListener("submit", function (ev) {
+          ev.preventDefault();
+          signupError.classList.remove("show");
+          signupError.textContent = "";
+
+          var values = {};
+          Object.keys(fields).forEach(function (key) { values[key] = fields[key].value.trim(); });
+          values.password = fields.password.value;
+          values.confirm = fields.confirm.value;
+
+          var firstBad = null;
+          function check(key, message) {
+            setError(fields[key], document.getElementById("err-" + key), message || "");
+            if (message && !firstBad) firstBad = fields[key];
+          }
+
+          check("firstName", values.firstName ? "" : "Enter your first name.");
+          check("lastName", values.lastName ? "" : "Enter your last name.");
+          check("email", !values.email ? "Enter your email." : (!isValidEmail(values.email) ? "Enter a valid email address." : ""));
+          check("phone", values.phone ? "" : "Enter your phone number.");
+          check("password", values.password ? "" : "Enter a password.");
+          check("confirm", !values.confirm ? "Confirm your password." : (values.confirm !== values.password ? "Passwords don't match." : ""));
+
+          if (!selectedRole) roleErr.classList.add("show");
+
+          if (firstBad) { firstBad.focus(); return; }
+          if (!selectedRole) {
+            roleCards[0].focus();
+            return;
+          }
+
+          var payload = {
+            firstName: values.firstName,
+            lastName: values.lastName,
+            email: values.email,
+            phone: values.phone,
+            password: values.password,
+            confirm: values.confirm,
+            role: selectedRole
+          };
+          var dob = document.getElementById("dob").value.trim();
+          var address = document.getElementById("address").value.trim();
+          if (dob) payload.dob = dob;
+          if (address) payload.address = address;
+
+          signupSubmit.disabled = true;
+          signupSubmit.textContent = "Creating account…";
+
+          fetch("/api/signup", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          }).then(function (res) {
+            return res.json().catch(function () { return {}; }).then(function (data) {
+              if (!handleAuthResponse(res, data, false)) {
+                signupError.textContent = (data && data.error) || "Something went wrong. Please try again.";
+                signupError.classList.add("show");
+              }
+            });
+          }).catch(function () {
+            signupError.textContent = "Couldn't reach the server. Check your connection and try again.";
+            signupError.classList.add("show");
+          }).then(function () {
+            signupSubmit.disabled = false;
+            signupSubmit.textContent = "Create account";
+          });
+        });
+
+        /* ---------- log in ---------- */
+        var loginForm = document.getElementById("loginForm");
+        var loginError = document.getElementById("loginError");
+        var loginSubmit = document.getElementById("loginSubmit");
+        var loginEmail = document.getElementById("loginEmail");
+        var loginPassword = document.getElementById("loginPassword");
+        wireLiveClear(loginEmail, document.getElementById("err-loginEmail"));
+        wireLiveClear(loginPassword, document.getElementById("err-loginPassword"));
+
+        loginForm.addEventListener("submit", function (ev) {
+          ev.preventDefault();
+          loginError.classList.remove("show");
+          loginError.textContent = "";
+
+          var email = loginEmail.value.trim();
+          var password = loginPassword.value;
+          var bad = null;
+          setError(loginEmail, document.getElementById("err-loginEmail"),
+            !email ? "Enter your email." : (!isValidEmail(email) ? "Enter a valid email address." : ""));
+          if (!email || !isValidEmail(email)) bad = loginEmail;
+          setError(loginPassword, document.getElementById("err-loginPassword"),
+            password ? "" : "Enter your password.");
+          if (!password && !bad) bad = loginPassword;
+          if (bad) { bad.focus(); return; }
+
+          loginSubmit.disabled = true;
+          loginSubmit.textContent = "Logging in…";
+
+          fetch("/api/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email: email, password: password })
+          }).then(function (res) {
+            return res.json().catch(function () { return {}; }).then(function (data) {
+              if (!handleAuthResponse(res, data, true)) {
+                loginError.textContent = (data && data.error) || "Something went wrong. Please try again.";
+                loginError.classList.add("show");
+              }
+            });
+          }).catch(function () {
+            loginError.textContent = "Couldn't reach the server. Check your connection and try again.";
+            loginError.classList.add("show");
+          }).then(function () {
+            loginSubmit.disabled = false;
+            loginSubmit.textContent = "Log in";
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>
