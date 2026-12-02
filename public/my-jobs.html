@@ -262,6 +262,34 @@
       .job-ref code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.78rem; }
       .job-action { margin-top: 16px; }
 
+      /* ---------- Ratings ---------- */
+      .stars { color: var(--gold); font-size: 1.25rem; letter-spacing: 2px; }
+      .rated { display: flex; flex-direction: column; gap: 4px; }
+      .rated-text { font-weight: 700; font-size: 0.95rem; }
+      .rate-form { display: flex; flex-direction: column; gap: 12px; }
+      .rate-label { margin: 0; font-weight: 700; }
+      .star-row { display: flex; gap: 4px; }
+      .star-btn {
+        background: none;
+        border: none;
+        padding: 4px 2px;
+        font-size: 2rem;
+        line-height: 1;
+        color: var(--line);
+        cursor: pointer;
+      }
+      .star-btn.on { color: var(--gold); }
+      .rate-form textarea {
+        font-family: inherit;
+        font-size: 0.95rem;
+        padding: 12px 14px;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        background: var(--bg);
+        color: var(--ink);
+        resize: vertical;
+      }
+
       /* ---------- Confirmation ---------- */
       .check-circle {
         width: 72px; height: 72px;
@@ -441,6 +469,8 @@
         }
 
         var role = null;
+        var ratingsByJob = {};
+        var rateDraft = {};
 
         var views = {
           loading: document.getElementById("view-loading"),
@@ -545,6 +575,8 @@
             html += '<div class="job-action"><button type="button" class="btn btn-gold btn-block" data-action="complete" data-id="' + esc(job.id) + '">Mark Done</button></div>';
           } else if (String(job.status || "").toLowerCase() === "completed") {
             html += '<div class="job-action"><button type="button" class="btn btn-gold btn-block" data-action="confirm" data-id="' + esc(job.id) + '">Confirm</button></div>';
+          } else if (String(job.status || "").toLowerCase() === "confirmed") {
+            html += '<div class="job-action" data-rating-area="' + esc(job.id) + '">' + ratingAreaHtml(job) + "</div>";
           }
           html += "</article>";
           return html;
@@ -586,6 +618,8 @@
           emptyGuy.classList.add("hidden");
           emptyClient.classList.add("hidden");
           jobsEl.innerHTML = "";
+          ratingsByJob = {};
+          rateDraft = {};
           jobsLoadingEl.classList.remove("hidden");
 
           var path = role === "guy" ? "/api/jobs/accepted" : "/api/jobs/mine";
@@ -604,6 +638,7 @@
                 ? result.body
                 : (result.body.jobs || []);
               renderJobs(jobs);
+              loadRatings(jobs);
             })
             .catch(function () {
               jobsLoadingEl.classList.add("hidden");
@@ -622,6 +657,101 @@
             return;
           }
           jobsEl.innerHTML = jobs.map(function (job) { return jobCard(job, isGuy); }).join("");
+        }
+
+        /* ---------- Ratings (ACI-007) ---------- */
+        function starsHtml(n) {
+          var out = "";
+          for (var i = 1; i <= 5; i++) out += i <= n ? "★" : "☆";
+          return out;
+        }
+
+        function ratingAreaHtml(job) {
+          var r = ratingsByJob[job.id];
+          if (r) {
+            var html = '<div class="rated"><span class="stars" aria-label="' + r.stars + ' out of 5 stars">' + starsHtml(r.stars) + "</span>";
+            html += '<span class="rated-text">You rated this job ' + r.stars + " / 5</span></div>";
+            if (r.comment) {
+              html += '<div class="job-notes"><span class="label">Your review</span>' + esc(r.comment) + "</div>";
+            }
+            return html;
+          }
+          return '<button type="button" class="btn btn-gold btn-block" data-action="rate" data-id="' + esc(job.id) + '">Rate this job</button>';
+        }
+
+        function ratingFormHtml(job) {
+          var html = '<div class="rate-form"><p class="rate-label">How was the job?</p><div class="star-row" role="radiogroup" aria-label="Stars">';
+          for (var i = 1; i <= 5; i++) {
+            html += '<button type="button" class="star-btn" data-stars="' + i + '" aria-label="' + i + " star" + (i > 1 ? "s" : "") + '">★</button>';
+          }
+          html += '</div><textarea rows="2" maxlength="500" placeholder="Tell us how it went (optional)"></textarea>';
+          html += '<button type="button" class="btn btn-gold btn-block" data-action="submit-rating" data-id="' + esc(job.id) + '" disabled>Submit rating</button></div>';
+          return html;
+        }
+
+        // Fill in ratings already given (e.g. in an earlier session) by
+        // reading the worker's ratings and matching them to the job ids.
+        function loadRatings(jobs) {
+          if (role !== "client") return;
+          var workerIds = {};
+          jobs.forEach(function (job) {
+            if (String(job.status || "").toLowerCase() === "confirmed" && job.workerId) {
+              workerIds[job.workerId] = true;
+            }
+          });
+          var ids = Object.keys(workerIds);
+          if (!ids.length) return;
+          Promise.all(ids.map(function (wid) {
+            return api("/api/ratings/worker/" + encodeURIComponent(wid)).then(function (result) {
+              if (result.status >= 200 && result.status < 300 && result.body && Array.isArray(result.body.ratings)) {
+                result.body.ratings.forEach(function (r) {
+                  if (r.jobId) ratingsByJob[r.jobId] = r;
+                });
+              }
+            }).catch(function () {});
+          })).then(function () { paintRatings(); });
+        }
+
+        function paintRatings() {
+          jobsEl.querySelectorAll("[data-rating-area]").forEach(function (area) {
+            var id = area.getAttribute("data-rating-area");
+            var job = lastJobsById[id];
+            if (job && ratingsByJob[id]) area.innerHTML = ratingAreaHtml(job);
+          });
+        }
+
+        function submitRating(id, button) {
+          hideError();
+          var stars = rateDraft[id];
+          if (!stars) return;
+          var area = jobsEl.querySelector('[data-rating-area="' + id + '"]');
+          var commentEl = area ? area.querySelector("textarea") : null;
+          var comment = commentEl ? commentEl.value : "";
+          button.disabled = true;
+          button.textContent = "Submitting…";
+          api("/api/jobs/" + encodeURIComponent(id) + "/rating", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ stars: stars, comment: comment })
+          })
+            .then(function (result) {
+              if (result.status >= 200 && result.status < 300) {
+                var r = result.body && result.body.rating ? result.body.rating : null;
+                if (r) ratingsByJob[id] = r;
+                var job = lastJobsById[id];
+                if (area && job) area.innerHTML = ratingAreaHtml(job);
+              } else {
+                button.disabled = false;
+                button.textContent = "Submit rating";
+                showError((result.body && result.body.error) || "That didn't go through. Please try again.");
+                errorBox.scrollIntoView({ behavior: "smooth", block: "center" });
+              }
+            })
+            .catch(function () {
+              button.disabled = false;
+              button.textContent = "Submit rating";
+              showError("That didn't go through. Check your connection and try again.");
+            });
         }
 
         function postAction(action, id, button) {
@@ -664,9 +794,35 @@
         };
 
         jobsEl.addEventListener("click", function (event) {
+          var starBtn = event.target.closest("button.star-btn");
+          if (starBtn) {
+            var area = starBtn.closest("[data-rating-area]");
+            if (!area) return;
+            var sid = area.getAttribute("data-rating-area");
+            var n = parseInt(starBtn.getAttribute("data-stars"), 10);
+            rateDraft[sid] = n;
+            starBtn.parentElement.querySelectorAll(".star-btn").forEach(function (b) {
+              b.classList.toggle("on", parseInt(b.getAttribute("data-stars"), 10) <= n);
+            });
+            var submit = area.querySelector('button[data-action="submit-rating"]');
+            if (submit) submit.disabled = false;
+            return;
+          }
           var button = event.target.closest("button[data-action]");
           if (!button || button.disabled) return;
-          postAction(button.getAttribute("data-action"), button.getAttribute("data-id"), button);
+          var action = button.getAttribute("data-action");
+          var id = button.getAttribute("data-id");
+          if (action === "rate") {
+            var job = lastJobsById[id];
+            var rateArea = button.closest("[data-rating-area]");
+            if (job && rateArea) rateArea.innerHTML = ratingFormHtml(job);
+            return;
+          }
+          if (action === "submit-rating") {
+            submitRating(id, button);
+            return;
+          }
+          postAction(action, id, button);
         });
 
         document.getElementById("btn-refresh").addEventListener("click", loadJobs);

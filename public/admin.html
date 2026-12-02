@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>I Know A Guy — Admin Overview</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,900&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --navy: #182941;
+        --navy-deep: #101c2e;
+        --gold: #cda140;
+        --gold-dark: #a97f27;
+        --bg: #f2f3f5;
+        --card: #ffffff;
+        --ink: #182941;
+        --ink-soft: #5b6a7d;
+        --line: #e3e6ea;
+        --error-bg: #fdf1f0;
+        --error-line: #f0c6c2;
+        --error-ink: #8c2b23;
+        --skeleton: #e8ebee;
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d1521;
+          --card: #1a2942;
+          --ink: #eef1f5;
+          --ink-soft: #9fb0c4;
+          --line: #2b3c58;
+          --error-bg: #3a1f1d;
+          --error-line: #6e3a35;
+          --error-ink: #f3b8b1;
+          --skeleton: #24334d;
+          color-scheme: dark;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        line-height: 1.45;
+      }
+      a { color: inherit; }
+
+      /* ---------- Header ---------- */
+      .site-header {
+        background: var(--navy);
+        color: #fff;
+      }
+      @media (prefers-color-scheme: dark) {
+        .site-header { background: var(--navy-deep); }
+      }
+      .header-inner {
+        max-width: 680px;
+        margin: 0 auto;
+        padding: 14px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        min-height: 40px;
+      }
+      .brand-mark {
+        width: 38px;
+        height: 38px;
+        flex: 0 0 auto;
+        border-radius: 10px;
+        background: var(--gold);
+        display: grid;
+        place-items: center;
+      }
+      .brand-mark svg { display: block; }
+      .brand-name {
+        font-weight: 900;
+        font-size: 19px;
+        letter-spacing: -0.01em;
+        line-height: 1.1;
+      }
+      .brand-name span { color: var(--gold); }
+      .nav-home {
+        display: inline-flex;
+        align-items: center;
+        min-height: 40px;
+        padding: 8px 14px;
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        border-radius: 999px;
+        color: #fff;
+        text-decoration: none;
+        font-weight: 500;
+        font-size: 14px;
+      }
+      .nav-home:hover, .nav-home:focus-visible { border-color: var(--gold); color: var(--gold); }
+
+      /* ---------- Layout ---------- */
+      .wrap {
+        max-width: 680px;
+        margin: 0 auto;
+        padding: 24px 16px 8px;
+      }
+      .page-head { margin: 4px 4px 20px; }
+      .page-head h1 {
+        margin: 0 0 4px;
+        font-size: 26px;
+        font-weight: 900;
+        letter-spacing: -0.02em;
+      }
+      .page-head p {
+        margin: 0;
+        color: var(--ink-soft);
+        font-size: 15px;
+      }
+
+      /* ---------- Cards & stats ---------- */
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 20px;
+        margin-bottom: 16px;
+      }
+      .section-title {
+        margin: 0 0 14px;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--ink-soft);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .section-title::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--line);
+      }
+      .stat-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .stat {
+        background: var(--bg);
+        border-radius: 12px;
+        padding: 14px 16px;
+      }
+      @media (prefers-color-scheme: dark) {
+        .stat { background: rgba(255, 255, 255, 0.04); }
+      }
+      .stat .num {
+        font-size: 30px;
+        font-weight: 900;
+        letter-spacing: -0.02em;
+        line-height: 1.05;
+        font-variant-numeric: tabular-nums;
+      }
+      .stat .lbl {
+        margin-top: 4px;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--ink-soft);
+      }
+      .stat.hero {
+        grid-column: 1 / -1;
+        background: var(--navy);
+        color: #fff;
+      }
+      @media (prefers-color-scheme: dark) {
+        .stat.hero { background: var(--navy-deep); }
+      }
+      .stat.hero .num { font-size: 40px; color: var(--gold); }
+      .stat.hero .lbl { color: rgba(255, 255, 255, 0.75); }
+      .stat .num.money { color: var(--gold-dark); }
+      .stat.hero .num.money { color: var(--gold); }
+      @media (prefers-color-scheme: dark) {
+        .stat .num.money { color: var(--gold); }
+      }
+
+      .stars-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .stars {
+        position: relative;
+        display: inline-block;
+        font-size: 22px;
+        line-height: 1;
+        letter-spacing: 2px;
+        color: var(--line);
+        white-space: nowrap;
+      }
+      .stars .fill {
+        position: absolute;
+        inset: 0 auto 0 0;
+        overflow: hidden;
+        color: var(--gold);
+        white-space: nowrap;
+      }
+
+      /* ---------- States ---------- */
+      .signin-card { text-align: center; padding: 36px 24px; }
+      .signin-card h2 { margin: 0 0 8px; font-size: 21px; font-weight: 900; letter-spacing: -0.01em; }
+      .signin-card p { margin: 0 auto 20px; color: var(--ink-soft); font-size: 15px; max-width: 38ch; }
+      .btn-gold {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 48px;
+        padding: 12px 32px;
+        background: var(--gold);
+        color: #182941;
+        font-weight: 700;
+        font-size: 16px;
+        text-decoration: none;
+        border: none;
+        border-radius: 12px;
+        cursor: pointer;
+        font-family: inherit;
+      }
+      .btn-gold:hover, .btn-gold:focus-visible { background: #d9b45c; }
+
+      .error-box {
+        background: var(--error-bg);
+        border: 1px solid var(--error-line);
+        color: var(--error-ink);
+        border-radius: 12px;
+        padding: 16px 18px;
+        font-size: 15px;
+        margin-bottom: 16px;
+      }
+      .error-box strong { display: block; margin-bottom: 4px; }
+      .error-box .btn-retry {
+        margin-top: 12px;
+        display: inline-flex;
+        align-items: center;
+        min-height: 40px;
+        padding: 8px 18px;
+        background: transparent;
+        border: 1px solid currentColor;
+        border-radius: 10px;
+        color: inherit;
+        font: inherit;
+        font-weight: 700;
+        font-size: 14px;
+        cursor: pointer;
+      }
+
+      .skeleton-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .skel {
+        height: 78px;
+        border-radius: 12px;
+        background: var(--skeleton);
+        animation: pulse 1.4s ease-in-out infinite;
+      }
+      .skel.wide { grid-column: 1 / -1; height: 92px; }
+      @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.45; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .skel { animation: none; }
+      }
+      .loading-note {
+        text-align: center;
+        color: var(--ink-soft);
+        font-size: 14px;
+        margin: 4px 0 14px;
+      }
+
+      [hidden] { display: none !important; }
+
+      /* ---------- Footer ---------- */
+      .site-footer {
+        max-width: 680px;
+        margin: 0 auto;
+        padding: 12px 20px 36px;
+        text-align: center;
+      }
+      .site-footer a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 40px;
+        padding: 8px 12px;
+        color: var(--ink-soft);
+        font-size: 14px;
+        font-weight: 500;
+        text-decoration: none;
+      }
+      .site-footer a:hover, .site-footer a:focus-visible { color: var(--gold-dark); }
+      @media (prefers-color-scheme: dark) {
+        .site-footer a:hover, .site-footer a:focus-visible { color: var(--gold); }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="/" aria-label="I Know A Guy — home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4.2 15.2 5.6 9.9A2 2 0 0 1 7.5 8.5h9a2 2 0 0 1 1.9 1.4l1.4 5.3" stroke="#182941" stroke-width="1.8" stroke-linecap="round"/>
+              <path d="M3 15.5h18a.8.8 0 0 1 .8.8V18a.8.8 0 0 1-.8.8h-1.2a.8.8 0 0 1-.8-.8v-.7H5v.7a.8.8 0 0 1-.8.8H3a.8.8 0 0 1-.8-.8v-1.7a.8.8 0 0 1 .8-.8Z" fill="#182941"/>
+              <circle cx="7.2" cy="15.6" r="1.15" fill="#CDA140"/>
+              <circle cx="16.8" cy="15.6" r="1.15" fill="#CDA140"/>
+            </svg>
+          </span>
+          <span class="brand-name">I Know <span>A Guy</span></span>
+        </a>
+        <nav aria-label="Main">
+          <a class="nav-home" href="/">Home</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <div class="page-head">
+        <h1>Admin Overview</h1>
+        <p>Users, jobs, payments and ratings across the platform.</p>
+      </div>
+
+      <!-- Loading -->
+      <div id="state-loading" aria-live="polite">
+        <p class="loading-note">Loading overview…</p>
+        <div class="card">
+          <div class="skeleton-grid">
+            <div class="skel wide"></div>
+            <div class="skel"></div>
+            <div class="skel"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="skeleton-grid">
+            <div class="skel wide"></div>
+            <div class="skel"></div>
+            <div class="skel"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sign in needed -->
+      <div id="state-signin" hidden>
+        <div class="card signin-card">
+          <h2>Sign in needed</h2>
+          <p>You need to be signed in to view the admin overview.</p>
+          <a class="btn-gold" href="/signup.html">Sign in</a>
+        </div>
+      </div>
+
+      <!-- Error -->
+      <div id="state-error" hidden>
+        <div class="error-box" role="alert">
+          <strong>Couldn't load the overview.</strong>
+          <span id="error-message">Something went wrong. Please try again.</span>
+          <br />
+          <button type="button" class="btn-retry" id="btn-retry">Try again</button>
+        </div>
+      </div>
+
+      <!-- Overview -->
+      <div id="state-content" hidden>
+        <section class="card" aria-labelledby="t-users">
+          <h2 class="section-title" id="t-users">Users</h2>
+          <div class="stat-grid">
+            <div class="stat hero">
+              <div class="num" id="users-total">—</div>
+              <div class="lbl">Total users</div>
+            </div>
+            <div class="stat">
+              <div class="num" id="users-clients">—</div>
+              <div class="lbl">Clients</div>
+            </div>
+            <div class="stat">
+              <div class="num" id="users-guys">—</div>
+              <div class="lbl">Guys</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="t-jobs">
+          <h2 class="section-title" id="t-jobs">Jobs</h2>
+          <div class="stat-grid">
+            <div class="stat hero">
+              <div class="num" id="jobs-total">—</div>
+              <div class="lbl">Total jobs</div>
+            </div>
+            <div class="stat">
+              <div class="num" id="jobs-open">—</div>
+              <div class="lbl">Open</div>
+            </div>
+            <div class="stat">
+              <div class="num" id="jobs-accepted">—</div>
+              <div class="lbl">Accepted</div>
+            </div>
+            <div class="stat">
+              <div class="num" id="jobs-completed">—</div>
+              <div class="lbl">Completed</div>
+            </div>
+            <div class="stat">
+              <div class="num" id="jobs-confirmed">—</div>
+              <div class="lbl">Confirmed</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="t-payments">
+          <h2 class="section-title" id="t-payments">Payments</h2>
+          <div class="stat-grid">
+            <div class="stat hero">
+              <div class="num money" id="payments-released-amount">—</div>
+              <div class="lbl">Total released</div>
+            </div>
+            <div class="stat">
+              <div class="num" id="payments-total">—</div>
+              <div class="lbl">Total payments</div>
+            </div>
+            <div class="stat">
+              <div class="num" id="payments-held">—</div>
+              <div class="lbl">Held</div>
+            </div>
+            <div class="stat">
+              <div class="num" id="payments-released">—</div>
+              <div class="lbl">Released</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="t-ratings">
+          <h2 class="section-title" id="t-ratings">Ratings</h2>
+          <div class="stat-grid">
+            <div class="stat hero">
+              <div class="stars-row">
+                <div class="num" id="ratings-average">—</div>
+                <div class="stars" aria-hidden="true">★★★★★<span class="fill" id="ratings-stars-fill">★★★★★</span></div>
+              </div>
+              <div class="lbl">Average rating</div>
+            </div>
+            <div class="stat">
+              <div class="num" id="ratings-total">—</div>
+              <div class="lbl">Total ratings</div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <a href="/">← Back to home</a>
+    </footer>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var els = {
+          loading: document.getElementById("state-loading"),
+          signin: document.getElementById("state-signin"),
+          error: document.getElementById("state-error"),
+          content: document.getElementById("state-content"),
+          errorMessage: document.getElementById("error-message")
+        };
+
+        function show(state) {
+          els.loading.hidden = state !== "loading";
+          els.signin.hidden = state !== "signin";
+          els.error.hidden = state !== "error";
+          els.content.hidden = state !== "content";
+        }
+
+        function getToken() {
+          try {
+            return (
+              window.localStorage.getItem("ikag_token") ||
+              window.sessionStorage.getItem("ikag_token") ||
+              ""
+            );
+          } catch (e) {
+            return "";
+          }
+        }
+
+        function pick(obj, keys) {
+          if (!obj) return undefined;
+          for (var i = 0; i < keys.length; i++) {
+            if (obj[keys[i]] !== undefined && obj[keys[i]] !== null) return obj[keys[i]];
+          }
+          return undefined;
+        }
+
+        var nf = new Intl.NumberFormat("en-US");
+        var usd = new Intl.NumberFormat("en-US", {
+          style: "currency",
+          currency: "USD",
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+
+        function setNum(id, value) {
+          var el = document.getElementById(id);
+          var n = Number(value);
+          el.textContent = isFinite(n) && value !== undefined ? nf.format(n) : "—";
+        }
+
+        function render(data) {
+          var users = data.users || {};
+          var jobs = data.jobs || {};
+          var byStatus = jobs.byStatus || jobs.by_status || jobs.statuses || {};
+          var payments = data.payments || {};
+          var ratings = data.ratings || {};
+
+          setNum("users-total", pick(users, ["total", "count"]));
+          setNum("users-clients", pick(users, ["clients", "client", "clientCount"]));
+          setNum("users-guys", pick(users, ["guys", "workers", "guy", "workerCount"]));
+
+          setNum("jobs-total", pick(jobs, ["total", "count"]));
+          setNum("jobs-open", pick(byStatus, ["open"]) !== undefined ? byStatus.open : pick(jobs, ["open"]));
+          setNum("jobs-accepted", pick(byStatus, ["accepted"]) !== undefined ? byStatus.accepted : pick(jobs, ["accepted"]));
+          setNum("jobs-completed", pick(byStatus, ["completed"]) !== undefined ? byStatus.completed : pick(jobs, ["completed"]));
+          setNum("jobs-confirmed", pick(byStatus, ["confirmed"]) !== undefined ? byStatus.confirmed : pick(jobs, ["confirmed"]));
+
+          setNum("payments-total", pick(payments, ["total", "count"]));
+          setNum("payments-held", pick(payments, ["held", "heldCount"]));
+          setNum("payments-released", pick(payments, ["released", "releasedCount"]));
+
+          var releasedAmount = pick(payments, [
+            "totalReleased",
+            "totalReleasedAmount",
+            "releasedAmount",
+            "releasedTotal",
+            "total_released"
+          ]);
+          var amountEl = document.getElementById("payments-released-amount");
+          var amountNum = Number(releasedAmount);
+          amountEl.textContent =
+            releasedAmount !== undefined && isFinite(amountNum) ? usd.format(amountNum) : "—";
+
+          setNum("ratings-total", pick(ratings, ["total", "count"]));
+          var avg = pick(ratings, ["average", "averageStars", "avg", "averageRating"]);
+          var avgNum = Number(avg);
+          var avgEl = document.getElementById("ratings-average");
+          var fillEl = document.getElementById("ratings-stars-fill");
+          if (avg !== undefined && isFinite(avgNum)) {
+            avgEl.textContent = avgNum.toFixed(1);
+            var pct = Math.max(0, Math.min(100, (avgNum / 5) * 100));
+            fillEl.style.width = pct + "%";
+          } else {
+            avgEl.textContent = "—";
+            fillEl.style.width = "0%";
+          }
+
+          show("content");
+        }
+
+        function load() {
+          var token = getToken();
+          if (!token) {
+            show("signin");
+            return;
+          }
+          show("loading");
+          fetch("/api/admin/overview", {
+            method: "GET",
+            headers: { Authorization: "Bearer " + token }
+          })
+            .then(function (res) {
+              if (res.status === 401 || res.status === 403) {
+                throw new Error("Your sign-in was not accepted for the admin overview. Try signing in again.");
+              }
+              if (!res.ok) {
+                throw new Error("The server returned an error (HTTP " + res.status + ").");
+              }
+              return res.json();
+            })
+            .then(function (data) {
+              render(data || {});
+            })
+            .catch(function (err) {
+              els.errorMessage.textContent =
+                err && err.message ? err.message : "Something went wrong. Please try again.";
+              show("error");
+            });
+        }
+
+        document.getElementById("btn-retry").addEventListener("click", load);
+        load();
+      })();
+    </script>
+  </body>
+</html>

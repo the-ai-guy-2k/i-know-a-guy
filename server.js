@@ -406,6 +406,113 @@ app.get('/api/payments/job/:id', requireAuth, (req, res) => {
   return res.json({ payment: store.publicPayment(payment) });
 });
 
+// ---------- ratings + minimal admin view (ACI-007) ----------
+
+// POST /api/jobs/:id/rating — signed-in Client only, must be the job's
+// client, job must be "confirmed". One rating per job.
+// Body: { stars: 1-5 integer, comment?: string }.
+app.post('/api/jobs/:id/rating', requireAuth, (req, res) => {
+  if (req.user.role !== 'client') {
+    return res.status(403).json({ error: 'Only clients can rate jobs.' });
+  }
+  const db = store.load();
+  const job = db.jobs.find((j) => j.id === req.params.id);
+  if (!job) {
+    return res.status(404).json({ error: 'Job not found.' });
+  }
+  if (job.clientId !== req.user.id) {
+    return res.status(403).json({ error: 'That job is not yours.' });
+  }
+  const body = req.body || {};
+  const stars = body.stars;
+  if (typeof stars !== 'number' || !Number.isInteger(stars) || stars < 1 || stars > 5) {
+    return res.status(400).json({ error: 'Stars must be a whole number from 1 to 5.' });
+  }
+  if (job.status !== 'confirmed') {
+    return res.status(409).json({ error: 'That job is not confirmed yet.' });
+  }
+  if (db.ratings.some((r) => r.jobId === job.id)) {
+    return res.status(409).json({ error: 'That job already has a rating.' });
+  }
+  const comment = typeof body.comment === 'string' ? body.comment.trim() : '';
+  const rating = {
+    id: store.nextRatingId(db),
+    jobId: job.id,
+    clientId: job.clientId,
+    workerId: job.workerId || null,
+    stars,
+    comment,
+    createdAt: new Date().toISOString(),
+  };
+  db.ratings.push(rating);
+  store.save(db);
+  return res.status(201).json({ rating: store.publicRating(rating) });
+});
+
+// GET /api/ratings/worker/:workerId — any signed-in user. The worker's
+// ratings + average stars (1 decimal) + count. Unknown worker -> 404.
+app.get('/api/ratings/worker/:workerId', requireAuth, (req, res) => {
+  const db = store.load();
+  const worker = db.users.find((u) => u.id === req.params.workerId);
+  if (!worker) {
+    return res.status(404).json({ error: 'Worker not found.' });
+  }
+  const ratings = db.ratings
+    .filter((r) => r.workerId === req.params.workerId)
+    .map(store.publicRating);
+  const count = ratings.length;
+  const average = count
+    ? Math.round((ratings.reduce((sum, r) => sum + r.stars, 0) / count) * 10) / 10
+    : null;
+  return res.json({
+    worker: { id: worker.id, firstName: worker.firstName, lastName: worker.lastName, role: worker.role },
+    ratings,
+    average,
+    count,
+  });
+});
+
+// GET /api/admin/overview — any signed-in user (test build, no admin role).
+// Read-only counts: users, jobs, payments, ratings.
+app.get('/api/admin/overview', requireAuth, (req, res) => {
+  const db = store.load();
+  const jobsByStatus = { open: 0, accepted: 0, completed: 0, confirmed: 0 };
+  db.jobs.forEach((j) => {
+    if (Object.prototype.hasOwnProperty.call(jobsByStatus, j.status)) {
+      jobsByStatus[j.status] += 1;
+    }
+  });
+  const heldPayments = db.payments.filter((p) => p.status === 'held');
+  const releasedPayments = db.payments.filter((p) => p.status === 'released');
+  const totalReleasedAmount = releasedPayments.reduce((sum, p) => sum + (p.amount || 0), 0);
+  const ratingCount = db.ratings.length;
+  const ratingsAverage = ratingCount
+    ? Math.round((db.ratings.reduce((sum, r) => sum + r.stars, 0) / ratingCount) * 10) / 10
+    : null;
+  return res.json({
+    users: {
+      total: db.users.length,
+      clients: db.users.filter((u) => u.role === 'client').length,
+      guys: db.users.filter((u) => u.role === 'guy').length,
+    },
+    jobs: {
+      total: db.jobs.length,
+      byStatus: jobsByStatus,
+    },
+    payments: {
+      total: db.payments.length,
+      held: heldPayments.length,
+      released: releasedPayments.length,
+      totalReleasedAmount,
+      currency: store.SERVICE_PRICE_CURRENCY,
+    },
+    ratings: {
+      total: ratingCount,
+      average: ratingsAverage,
+    },
+  });
+});
+
 app.listen(PORT, () => {
   console.log(`I Know A Guy listening on port ${PORT}`);
 });
