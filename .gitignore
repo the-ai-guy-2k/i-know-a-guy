@@ -2,3 +2,6 @@ node_modules/
 .env
 .DS_Store
 # data/db.json is intentionally tracked: it is the committed empty schema.
+
+# CI workflow files: gh token lacks workflow scope; add via web UI or after gh auth refresh -s workflow
+.github/workflows/
