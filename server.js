@@ -112,6 +112,92 @@ app.get('/api/me', (req, res) => {
   return res.json({ user: publicUser(user) });
 });
 
+// ---------- jobs (ACI-003) ----------
+
+function nextJobId(db) {
+  return 'j-' + String(db.jobs.length + 1).padStart(4, '0');
+}
+
+// Auth: Authorization: Bearer <token> -> req.user. 401 when missing/invalid.
+function requireAuth(req, res, next) {
+  const auth = req.headers.authorization || '';
+  const token = auth.startsWith('Bearer ') ? auth.slice(7) : null;
+  if (!token || !tokens.has(token)) {
+    return res.status(401).json({ error: 'Not signed in.' });
+  }
+  const db = store.load();
+  const user = db.users.find((u) => u.id === tokens.get(token));
+  if (!user) {
+    return res.status(401).json({ error: 'Not signed in.' });
+  }
+  req.user = user;
+  next();
+}
+
+// POST /api/jobs — signed-in Client only. Creates a job with status "open".
+// Body: { car, service (interior|exterior|full), location, when, notes? }
+app.post('/api/jobs', requireAuth, (req, res) => {
+  if (req.user.role !== 'client') {
+    return res.status(403).json({ error: 'Only clients can post jobs.' });
+  }
+  const body = req.body || {};
+  const car = typeof body.car === 'string' ? body.car.trim() : '';
+  const service = typeof body.service === 'string' ? body.service.trim().toLowerCase() : '';
+  const location = typeof body.location === 'string' ? body.location.trim() : '';
+  const when = typeof body.when === 'string' ? body.when.trim() : '';
+  const notes = typeof body.notes === 'string' ? body.notes.trim() : '';
+  if (!car || !location || !when) {
+    return res.status(400).json({ error: 'Car, location and when are required.' });
+  }
+  // Accept the form's package labels ("Interior Detail") or the short forms
+  // ("interior"); store the display label so the confirmation reads cleanly.
+  const serviceKey = service.replace(/\s+detail$/, '');
+  const SERVICE_LABELS = { interior: 'Interior Detail', exterior: 'Exterior Detail', full: 'Full Detail' };
+  if (!Object.prototype.hasOwnProperty.call(SERVICE_LABELS, serviceKey)) {
+    return res.status(400).json({ error: 'Choose a service: interior, exterior, or full detail.' });
+  }
+  const serviceLabel = SERVICE_LABELS[serviceKey];
+  const db = store.load();
+  const job = {
+    id: nextJobId(db),
+    clientId: req.user.id,
+    car,
+    service: serviceLabel,
+    location,
+    when,
+    notes,
+    status: 'open',
+    createdAt: new Date().toISOString(),
+  };
+  db.jobs.push(job);
+  store.save(db);
+  return res.status(201).json({ job });
+});
+
+// GET /api/jobs/mine — signed-in Client only. Lists only that client's jobs.
+app.get('/api/jobs/mine', requireAuth, (req, res) => {
+  if (req.user.role !== 'client') {
+    return res.status(403).json({ error: 'Only clients can list their jobs.' });
+  }
+  const db = store.load();
+  const jobs = db.jobs.filter((j) => j.clientId === req.user.id);
+  return res.json({ jobs });
+});
+
+// GET /api/jobs/:id — signed-in user, own job only.
+// A Guy requesting a client's job gets 403; a Client requesting another client's job gets 403.
+app.get('/api/jobs/:id', requireAuth, (req, res) => {
+  const db = store.load();
+  const job = db.jobs.find((j) => j.id === req.params.id);
+  if (!job) {
+    return res.status(404).json({ error: 'Job not found.' });
+  }
+  if (job.clientId !== req.user.id) {
+    return res.status(403).json({ error: 'That job is not yours.' });
+  }
+  return res.json({ job });
+});
+
 app.listen(PORT, () => {
   console.log(`I Know A Guy listening on port ${PORT}`);
 });
