@@ -116,3 +116,12 @@ with the manual web-UI steps, plus a `Tests` section (`npm test`).
 Reset to the committed empty schema before committing. Test data never
 committed. Working tree after the test runs: only the intended changes
 (README.md, package.json, aci-history/aci-008.md, test/).
+
+## QEN verification (Dec 2, 2026 — independent re-test on branch aci-008-tests-deploy)
+
+- PR #7 confirmed OPEN before merge: head `aci-008-tests-deploy`, 6 files as listed.
+- QEN ran `npm test` on the branch: 34 passed, 0 failed, exit 0 — matches the AIW's record exactly. `node --check` passed on server.js, ikagStore.js, and test/e2e.js. `.replit` present (`run = "npm start"`, `language = "nodejs"`). ci.yml parses as valid YAML (local only, not pushed). README has the Deploy (Replit) and Tests sections. db.json was the committed empty schema after the run. All 7 pages returned 200 on port 3000.
+- Server stopped after test; port 3000 free; db.json clean; back on main, tree clean.
+- PR #7 merged by QEN (`af122a9`), branch deleted.
+- **VERDICT: ACI-008 VERIFIED.** All 8 ACIs verified and merged.
+- Open after this ACI (not part of ACI-008): no live Replit URL yet — Replit is not connected in this environment, so the live URL needs the manual 3-step import in README.md (Tee's call). The GVCA end-to-end verify on the live URL and Tee's look check are the two remaining steps for the whole build.
