@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>I Know A Guy — Payment Methods</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --gold:#CDA140;
+  --gold-dark:#b8912f;
+  --navy:#182941;
+  --bg:#f4f5f7;
+  --surface:#ffffff;
+  --surface-2:#f8f9fb;
+  --text:#182941;
+  --muted:#66748a;
+  --line:#e3e7ee;
+  --line-strong:#d4dae4;
+  --red-bg:#fef2f2;
+  --red-border:#fecaca;
+  --red-text:#991b1b;
+  --green-bg:#f0fdf4;
+  --green-border:#bbf7d0;
+  --green-text:#166534;
+  --amber-bg:#fffbeb;
+  --amber-border:#fde68a;
+  --amber-text:#92400e;
+  --shadow:0 1px 3px rgba(16,28,46,.06),0 8px 24px rgba(16,28,46,.06);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0b1322;
+    --surface:#14243d;
+    --surface-2:#182941;
+    --text:#eef2f8;
+    --muted:#9aabc2;
+    --line:#263650;
+    --line-strong:#334664;
+    --red-bg:#2a1518;
+    --red-border:#5b2328;
+    --red-text:#fca5a5;
+    --green-bg:#0f2418;
+    --green-border:#1e4d33;
+    --green-text:#86efac;
+    --amber-bg:#2a210e;
+    --amber-border:#5c4715;
+    --amber-text:#fcd34d;
+    --shadow:0 1px 3px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:"DM Sans",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button,input{font:inherit}
+
+/* Header */
+.site-header{background:linear-gradient(135deg,#182941 0%,#101c2e 100%);color:#fff}
+.header-inner{max-width:680px;margin:0 auto;padding:20px 20px 22px;display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.brand{line-height:1.1}
+.brand-name{font-size:28px;font-weight:800;letter-spacing:-.02em;margin:0}
+.brand-name span{color:var(--gold)}
+.tagline{margin:6px 0 0;font-size:14.5px;color:#cbd6e6;font-weight:500}
+.home-link{flex-shrink:0;display:inline-flex;align-items:center;min-height:40px;padding:8px 16px;border:1px solid rgba(255,255,255,.28);border-radius:999px;color:#fff;text-decoration:none;font-size:14px;font-weight:600;background:rgba(255,255,255,.06)}
+.home-link:hover{background:rgba(255,255,255,.12)}
+
+.wrap{max-width:680px;margin:0 auto;padding:20px 16px 8px}
+@media(min-width:640px){.wrap{padding:28px 20px 8px}}
+
+.page-head{margin:2px 2px 18px}
+.page-head h1{font-size:26px;line-height:1.15;letter-spacing:-.02em;margin:0;font-weight:800}
+.page-head p{margin:8px 0 0;color:var(--muted);font-size:15px;line-height:1.55}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin-bottom:16px}
+.card h2{font-size:17px;margin:0 0 6px;letter-spacing:-.01em;font-weight:700}
+.card h3{font-size:15px;margin:0 0 8px;font-weight:700}
+.card p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.6}
+.card p + p{margin-top:8px}
+
+/* States */
+.state{display:none}
+.state.active{display:block}
+.center-card{text-align:left;padding:24px 20px}
+.center-card .icon{width:48px;height:48px;border-radius:12px;background:#182941;color:var(--gold);display:grid;place-items:center;font-size:22px;margin-bottom:14px}
+.center-card h2{font-size:20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 20px;border-radius:12px;border:0;cursor:pointer;text-decoration:none;font-weight:700;font-size:15px;line-height:1}
+.btn-gold{background:var(--gold);color:#101c2e}
+.btn-gold:hover{background:var(--gold-dark);color:#fff}
+.btn-full{width:100%}
+.btn-gold:disabled{opacity:.65;cursor:not-allowed}
+.mt{margin-top:16px}
+
+/* Prices */
+.price-list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:0}
+.price-list li{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 0;border-top:1px solid var(--line)}
+.price-list li:first-child{border-top:0;padding-top:4px}
+.price-list li:last-child{padding-bottom:2px}
+.price-name{font-weight:600;font-size:15px;color:var(--text)}
+.price-desc{font-size:13px;color:var(--muted);margin-top:1px}
+.price-amt{font-weight:800;font-size:17px;white-space:nowrap}
+.hold-note{margin-top:14px;padding:12px 14px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;font-size:13.5px !important;line-height:1.6}
+
+/* Test note */
+.test-note{background:var(--amber-bg);border:1px solid var(--amber-border);color:var(--amber-text);border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.6;margin-bottom:16px}
+.test-note strong{font-weight:700}
+.test-note code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px;background:rgba(0,0,0,.06);padding:1px 5px;border-radius:6px;white-space:nowrap}
+@media(prefers-color-scheme:dark){.test-note code{background:rgba(255,255,255,.1)}}
+
+/* Saved methods */
+.methods-list{display:grid;gap:10px;margin-top:14px}
+.method-row{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2)}
+.method-icon{width:44px;height:36px;border-radius:8px;background:#182941;color:#fff;display:grid;place-items:center;flex-shrink:0}
+.method-icon svg{width:22px;height:22px}
+.method-main{flex:1;min-width:0}
+.method-brand{font-weight:700;font-size:15px;text-transform:capitalize;line-height:1.2}
+.method-meta{font-size:13.5px;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.badge{display:inline-flex;align-items:center;min-height:26px;padding:4px 9px;border-radius:999px;background:var(--gold);color:#101c2e;font-size:12px;font-weight:800;letter-spacing:.02em;text-transform:uppercase;white-space:nowrap}
+.empty{padding:18px 14px;border:1px dashed var(--line-strong);border-radius:12px;text-align:center;color:var(--muted);font-size:14.5px;background:var(--surface-2);margin-top:14px;line-height:1.5}
+.loading-text{color:var(--muted);font-size:14px;padding:8px 0 2px}
+
+/* Form */
+.field{margin-bottom:14px}
+.field label{display:block;font-size:13.5px;font-weight:700;margin-bottom:7px;color:var(--text)}
+.field input{width:100%;min-height:50px;padding:12px 14px;border:1px solid var(--line-strong);border-radius:12px;background:var(--surface);color:var(--text);font-size:16px;outline:none;transition:border-color .15s, box-shadow .15s}
+.field input::placeholder{color:var(--muted);opacity:.8}
+.field input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(205,161,64,.22)}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:380px){.grid-2{grid-template-columns:1fr 1fr;gap:10px}}
+.secure-note{font-size:13px;color:var(--muted);text-align:center;margin-top:12px;line-height:1.5}
+
+.alert{display:none;border-radius:12px;padding:13px 14px;font-size:14.5px;line-height:1.55;margin-bottom:14px;border:1px solid}
+.alert.show{display:block}
+.alert-error{background:var(--red-bg);border-color:var(--red-border);color:var(--red-text)}
+.alert-success{background:var(--green-bg);border-color:var(--green-border);color:var(--green-text);font-weight:600}
+
+.spinner{width:18px;height:18px;border:2px solid var(--line);border-top-color:var(--gold);border-radius:50%;animation:spin .7s linear infinite;display:inline-block;vertical-align:-3px;margin-right:8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spinner{animation:none}}
+
+footer{max-width:680px;margin:0 auto;padding:8px 20px 32px;text-align:center}
+footer a{color:var(--muted);text-decoration:none;font-size:14px;font-weight:500;display:inline-flex;align-items:center;min-height:36px;padding:6px 8px}
+footer a:hover{color:var(--text);text-decoration:underline}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="brand">
+      <p class="brand-name">I Know <span>A Guy</span></p>
+      <p class="tagline">Car detailing, booked in minutes</p>
+    </div>
+    <a class="home-link" href="/">Home</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="page-head">
+    <h1>Payment methods</h1>
+    <p>Add a card so a hold can be placed when a Guy picks up your job. You’re only charged in test mode — no real money moves.</p>
+  </div>
+
+  <!-- Loading -->
+  <section id="state-loading" class="card state active" aria-live="polite">
+    <p><span class="spinner" aria-hidden="true"></span>Checking your account…</p>
+  </section>
+
+  <!-- Sign in needed -->
+  <section id="state-signin" class="card center-card state" aria-labelledby="signin-title">
+    <div class="icon" aria-hidden="true">🔒</div>
+    <h2 id="signin-title">Sign in needed</h2>
+    <p>You need to be signed in as a client to manage payment methods.</p>
+    <a class="btn btn-gold mt" href="/signup.html" style="min-width:160px">Sign in</a>
+  </section>
+
+  <!-- Clients only (Guy) -->
+  <section id="state-guy" class="card center-card state" aria-labelledby="guy-title">
+    <div class="icon" aria-hidden="true">💳</div>
+    <h2 id="guy-title">Clients only</h2>
+    <p>Payment methods are for clients.</p>
+    <p style="margin-top:8px">Clients add a card here so a hold can be placed when you pick up a job. You don’t need to add one.</p>
+    <a class="btn btn-gold mt" href="/" style="min-width:160px">Back to home</a>
+  </section>
+
+  <!-- Client payment page -->
+  <div id="state-client" class="state">
+
+    <!-- Prices -->
+    <section class="card" aria-labelledby="prices-title">
+      <h2 id="prices-title">What a hold costs</h2>
+      <p>The amount is held when a Guy picks up your job and released when you confirm the job is done. Test prices.</p>
+      <ul class="price-list">
+        <li>
+          <div><div class="price-name">Interior Detail</div><div class="price-desc">Inside clean &amp; refresh</div></div>
+          <div class="price-amt">$79</div>
+        </li>
+        <li>
+          <div><div class="price-name">Exterior Detail</div><div class="price-desc">Wash, wax &amp; wheels</div></div>
+          <div class="price-amt">$99</div>
+        </li>
+        <li>
+          <div><div class="price-name">Full Detail</div><div class="price-desc">Interior + exterior, complete</div></div>
+          <div class="price-amt">$149</div>
+        </li>
+      </ul>
+      <p class="hold-note">A hold isn’t a charge — it just reserves the amount on your card until the job is confirmed done.</p>
+    </section>
+
+    <!-- Saved methods -->
+    <section class="card" aria-labelledby="saved-title">
+      <h2 id="saved-title">Saved cards</h2>
+      <p>Only the brand, last four digits, and expiry are shown. Full card numbers are never displayed.</p>
+      <div id="methods-container">
+        <p class="loading-text" id="methods-loading">Loading saved cards…</p>
+        <div id="methods-list" class="methods-list" aria-live="polite"></div>
+        <div id="methods-empty" class="empty" style="display:none">No payment method yet — add a test card below.</div>
+      </div>
+    </section>
+
+    <!-- Test card note -->
+    <div class="test-note" role="note">
+      <strong>Test cards only — no real money.</strong> <code>4242 4242 4242 4242</code> succeeds. <code>4000 0000 0000 0002</code> is declined.
+    </div>
+
+    <!-- Add card -->
+    <section class="card" aria-labelledby="add-title">
+      <h2 id="add-title">Add a card</h2>
+      <p style="margin-bottom:16px">Use a test card above. Any future expiry and any 3-digit CVC will work with the test numbers.</p>
+
+      <div id="form-error" class="alert alert-error" role="alert"></div>
+      <div id="form-success" class="alert alert-success" role="status">Card added</div>
+
+      <form id="add-form" novalidate>
+        <div class="field">
+          <label for="f-name">Name on card</label>
+          <input id="f-name" name="name" type="text" autocomplete="cc-name" placeholder="e.g. Alex Johnson" required>
+        </div>
+        <div class="field">
+          <label for="f-number">Card number</label>
+          <input id="f-number" name="number" type="text" inputmode="numeric" autocomplete="cc-number" placeholder="4242 4242 4242 4242" maxlength="23" required>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="f-expiry">Expiry (MM/YY)</label>
+            <input id="f-expiry" name="expiry" type="text" inputmode="numeric" autocomplete="cc-exp" placeholder="12/28" maxlength="5" required>
+          </div>
+          <div class="field">
+            <label for="f-cvc">CVC</label>
+            <input id="f-cvc" name="cvc" type="text" inputmode="numeric" autocomplete="cc-csc" placeholder="123" maxlength="4" required>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-gold btn-full" id="submit-btn">Add card</button>
+        <p class="secure-note">Test mode only. Card details are tokenized by the app — the full number is never shown after you add it.</p>
+      </form>
+    </section>
+
+  </div>
+</main>
+
+<footer>
+  <a href="/">I Know A Guy — home</a>
+</footer>
+
+<script>
+(function(){
+  var token = null;
+  try { token = localStorage.getItem('ikag_token') || sessionStorage.getItem('ikag_token'); } catch(e) { token = null; }
+
+  var states = {
+    loading: document.getElementById('state-loading'),
+    signin: document.getElementById('state-signin'),
+    guy: document.getElementById('state-guy'),
+    client: document.getElementById('state-client')
+  };
+  function show(name){
+    Object.keys(states).forEach(function(k){ states[k].classList.toggle('active', k===name); });
+    window.scrollTo(0,0);
+  }
+
+  var methodsList = document.getElementById('methods-list');
+  var methodsEmpty = document.getElementById('methods-empty');
+  var methodsLoading = document.getElementById('methods-loading');
+  var form = document.getElementById('add-form');
+  var errorBox = document.getElementById('form-error');
+  var successBox = document.getElementById('form-success');
+  var submitBtn = document.getElementById('submit-btn');
+
+  var numberInput = document.getElementById('f-number');
+  var expiryInput = document.getElementById('f-expiry');
+  var cvcInput = document.getElementById('f-cvc');
+
+  // Light input formatting (helps, never blocks submit)
+  numberInput.addEventListener('input', function(){
+    var digits = numberInput.value.replace(/\D/g,'').slice(0,16);
+    numberInput.value = digits.replace(/(.{4})/g,'$1 ').trim();
+  });
+  expiryInput.addEventListener('input', function(){
+    var d = expiryInput.value.replace(/\D/g,'').slice(0,4);
+    if(d.length > 2) expiryInput.value = d.slice(0,2) + '/' + d.slice(2);
+    else expiryInput.value = d;
+  });
+  cvcInput.addEventListener('input', function(){
+    cvcInput.value = cvcInput.value.replace(/\D/g,'').slice(0,4);
+  });
+
+  function authHeaders(extra){
+    var h = { 'Authorization': 'Bearer ' + token };
+    if(extra) Object.keys(extra).forEach(function(k){ h[k]=extra[k]; });
+    return h;
+  }
+
+  function escapeHtml(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+
+  function brandLabel(brand){
+    if(!brand) return 'Card';
+    var b = String(brand);
+    return b.charAt(0).toUpperCase() + b.slice(1);
+  }
+
+  function renderMethods(methods){
+    methodsLoading.style.display = 'none';
+    methodsList.innerHTML = '';
+    if(!methods || !methods.length){
+      methodsEmpty.style.display = 'block';
+      return;
+    }
+    methodsEmpty.style.display = 'none';
+    methods.forEach(function(m){
+      var brand = m.brand || m.cardBrand || 'Card';
+      var last4 = m.last4 || m.lastFour || '••••';
+      var expiry = m.expiry || ((m.expMonth && m.expYear) ? (String(m.expMonth).padStart(2,'0') + '/' + String(m.expYear).slice(-2)) : '');
+      var isDefault = !!(m.isDefault || m.default || m.is_default);
+      var row = document.createElement('div');
+      row.className = 'method-row';
+      row.innerHTML =
+        '<div class="method-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></div>' +
+        '<div class="method-main"><div class="method-brand">' + escapeHtml(brandLabel(brand)) + '</div>' +
+        '<div class="method-meta">•••• ' + escapeHtml(last4) + (expiry ? ' &nbsp;·&nbsp; Exp ' + escapeHtml(expiry) : '') + '</div></div>' +
+        (isDefault ? '<span class="badge">Default</span>' : '');
+      methodsList.appendChild(row);
+    });
+  }
+
+  function loadMethods(){
+    methodsLoading.style.display = 'block';
+    methodsEmpty.style.display = 'none';
+    return fetch('/api/payments/methods', { headers: authHeaders() })
+      .then(function(res){
+        if(!res.ok) throw new Error('load');
+        return res.json();
+      })
+      .then(function(data){
+        var list = Array.isArray(data) ? data : (data.methods || data.paymentMethods || []);
+        renderMethods(list);
+      })
+      .catch(function(){
+        methodsLoading.style.display = 'none';
+        methodsList.innerHTML = '';
+        methodsEmpty.style.display = 'block';
+        methodsEmpty.textContent = 'No payment method yet — add a test card below.';
+      });
+  }
+
+  function showError(msg){
+    errorBox.textContent = msg;
+    errorBox.classList.add('show');
+    successBox.classList.remove('show');
+  }
+  function showSuccess(){
+    successBox.textContent = 'Card added';
+    successBox.classList.add('show');
+    errorBox.classList.remove('show');
+    errorBox.textContent = '';
+  }
+  function clearAlerts(){
+    errorBox.classList.remove('show'); errorBox.textContent = '';
+    successBox.classList.remove('show');
+  }
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    clearAlerts();
+    var name = document.getElementById('f-name').value.trim();
+    var number = numberInput.value.replace(/\s/g,'').trim();
+    var expiry = expiryInput.value.trim();
+    var cvc = cvcInput.value.trim();
+
+    if(!name || !number || !expiry || !cvc){
+      showError('Please fill in all card fields.');
+      return;
+    }
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Adding…';
+
+    fetch('/api/payments/methods', {
+      method: 'POST',
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ number: number, expiry: expiry, cvc: cvc, name: name })
+    }).then(function(res){
+      return res.json().catch(function(){ return {}; }).then(function(data){
+        if(!res.ok){
+          var msg = (data && (data.error || data.message)) || (res.status === 402 ? 'Your card was declined.' : 'Could not add card. Please try again.');
+          throw new Error(msg);
+        }
+        return data;
+      });
+    }).then(function(){
+      showSuccess();
+      form.reset();
+      loadMethods();
+    }).catch(function(err){
+      showError(err.message || 'Could not add card. Please try again.');
+    }).finally(function(){
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Add card';
+    });
+  });
+
+  // Init
+  if(!token){
+    show('signin');
+    return;
+  }
+
+  fetch('/api/me', { headers: authHeaders() })
+    .then(function(res){
+      if(res.status === 401 || res.status === 403){ show('signin'); return null; }
+      if(!res.ok){ show('signin'); return null; }
+      return res.json();
+    })
+    .then(function(user){
+      if(!user) return;
+      var role = (user.role || user.type || '').toString().toLowerCase();
+      if(role === 'guy'){
+        show('guy');
+      } else {
+        show('client');
+        loadMethods();
+      }
+    })
+    .catch(function(){
+      // No backend in preview / network error — graceful sign-in gate
+      show('signin');
+    });
+})();
+</script>
+</body>
+</html>

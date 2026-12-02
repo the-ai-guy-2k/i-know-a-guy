@@ -1,4 +1,4 @@
-// I Know A Guy — server (ACI-005: complete + client confirm).
+// I Know A Guy — server (ACI-006: simulated payment — hold + release).
 // Express + static public/ folder + auth endpoints. No real auth:
 // test accounts only, per the GVCA. Real password integrity is a
 // production item, not part of this test build.
@@ -224,11 +224,36 @@ app.post('/api/jobs/:id/pickup', requireAuth, (req, res) => {
   if (job.status !== 'open') {
     return res.status(409).json({ error: 'That job is no longer open.' });
   }
+  // ACI-006: a hold is authorized at accept. The client must have a payment
+  // method on file; otherwise pickup is refused (402) — realistic behavior,
+  // and the GVCA's end-to-end requires a hold at accept. Checked before the
+  // job is mutated, so a 402 leaves the job open.
+  const methods = db.paymentMethods.filter((m) => m.userId === job.clientId);
+  const method = methods.find((m) => m.isDefault) || methods[0];
+  if (!method) {
+    return res.status(402).json({ error: 'Add a payment method before booking.' });
+  }
   job.status = 'accepted';
   job.workerId = req.user.id;
   job.acceptedAt = new Date().toISOString();
+  const payment = {
+    id: store.nextPaymentId(db),
+    jobId: job.id,
+    clientId: job.clientId,
+    workerId: req.user.id,
+    methodId: method.id,
+    methodBrand: method.brand,
+    methodLast4: method.last4,
+    amount: store.SERVICE_PRICES[job.service],
+    currency: store.SERVICE_PRICE_CURRENCY,
+    status: 'held',
+    heldAt: new Date().toISOString(),
+    releasedAt: null,
+    createdAt: new Date().toISOString(),
+  };
+  db.payments.push(payment);
   store.save(db);
-  return res.json({ job });
+  return res.json({ job, payment: store.publicPayment(payment) });
 });
 
 // ---------- complete + confirm (ACI-005) ----------
@@ -277,8 +302,15 @@ app.post('/api/jobs/:id/confirm', requireAuth, (req, res) => {
   }
   job.status = 'confirmed';
   job.confirmedAt = new Date().toISOString();
+  // ACI-006: release the hold at confirm (capture). If no held payment
+  // exists the job still confirms — that case is recorded, not fatal.
+  const payment = db.payments.find((p) => p.jobId === job.id && p.status === 'held');
+  if (payment) {
+    payment.status = 'released';
+    payment.releasedAt = new Date().toISOString();
+  }
   store.save(db);
-  return res.json({ job });
+  return res.json({ job, payment: payment ? store.publicPayment(payment) : null });
 });
 
 // GET /api/jobs/:id — signed-in user, own job only.
@@ -293,6 +325,85 @@ app.get('/api/jobs/:id', requireAuth, (req, res) => {
     return res.status(403).json({ error: 'That job is not yours.' });
   }
   return res.json({ job });
+});
+
+// ---------- simulated payments (ACI-006) ----------
+// Pretend money only. Test cards only. The full number and CVC never reach
+// the store — the sim tokenizes on success (pm_test_… + last4 + brand).
+
+// POST /api/payments/methods — signed-in Client only. Adds a test card.
+// Body: { number, expiry "MM/YY", cvc, name }. First method becomes default.
+app.post('/api/payments/methods', requireAuth, (req, res) => {
+  if (req.user.role !== 'client') {
+    return res.status(403).json({ error: 'Only clients can add a payment method.' });
+  }
+  const body = req.body || {};
+  const number = store.digitsOnly(body.number);
+  const expiry = typeof body.expiry === 'string' ? body.expiry.trim() : '';
+  const cvc = typeof body.cvc === 'string' ? body.cvc.trim() : '';
+  const name = typeof body.name === 'string' ? body.name.trim() : '';
+  if (!number || !expiry || !cvc || !name) {
+    return res.status(400).json({ error: 'Card number, expiry, CVC and name on card are required.' });
+  }
+  if (number.length < 13 || number.length > 19) {
+    return res.status(400).json({ error: 'Enter a valid card number.' });
+  }
+  if (number === store.DECLINE_CARD_NUMBER) {
+    return res.status(402).json({ error: 'Your card was declined.', code: 'card_declined' });
+  }
+  if (!store.luhnCheck(number)) {
+    return res.status(400).json({ error: 'Enter a valid card number.' });
+  }
+  if (!store.expiryValid(expiry)) {
+    return res.status(400).json({ error: 'Enter a valid expiry date (MM/YY).' });
+  }
+  if (!store.cvcValid(cvc)) {
+    return res.status(400).json({ error: 'Enter a valid CVC.' });
+  }
+  const db = store.load();
+  const method = {
+    id: store.nextMethodId(),
+    userId: req.user.id,
+    brand: store.detectBrand(number),
+    last4: number.slice(-4),
+    expiry,
+    name,
+    isDefault: !db.paymentMethods.some((m) => m.userId === req.user.id),
+    createdAt: new Date().toISOString(),
+  };
+  db.paymentMethods.push(method);
+  store.save(db);
+  return res.status(201).json({ method: store.publicMethod(method) });
+});
+
+// GET /api/payments/methods — signed-in Client only. Lists only their methods.
+app.get('/api/payments/methods', requireAuth, (req, res) => {
+  if (req.user.role !== 'client') {
+    return res.status(403).json({ error: 'Only clients can list payment methods.' });
+  }
+  const db = store.load();
+  const methods = db.paymentMethods
+    .filter((m) => m.userId === req.user.id)
+    .map(store.publicMethod);
+  return res.json({ methods });
+});
+
+// GET /api/payments/job/:id — the job's client or worker. Shows the payment
+// record (status held/released, amount, method last4 + brand, timestamps).
+app.get('/api/payments/job/:id', requireAuth, (req, res) => {
+  const db = store.load();
+  const job = db.jobs.find((j) => j.id === req.params.id);
+  if (!job) {
+    return res.status(404).json({ error: 'Job not found.' });
+  }
+  if (job.clientId !== req.user.id && job.workerId !== req.user.id) {
+    return res.status(403).json({ error: 'That payment is not yours.' });
+  }
+  const payment = db.payments.find((p) => p.jobId === job.id);
+  if (!payment) {
+    return res.status(404).json({ error: 'No payment for this job yet.' });
+  }
+  return res.json({ payment: store.publicPayment(payment) });
 });
 
 app.listen(PORT, () => {
