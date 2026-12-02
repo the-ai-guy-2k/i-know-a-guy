@@ -1,4 +1,4 @@
-// I Know A Guy — server (ACI-002: sign-up front door).
+// I Know A Guy — server (ACI-004: worker browses + picks up).
 // Express + static public/ folder + auth endpoints. No real auth:
 // test accounts only, per the GVCA. Real password integrity is a
 // production item, not part of this test build.
@@ -182,6 +182,53 @@ app.get('/api/jobs/mine', requireAuth, (req, res) => {
   const db = store.load();
   const jobs = db.jobs.filter((j) => j.clientId === req.user.id);
   return res.json({ jobs });
+});
+
+// ---------- browse + pickup (ACI-004) ----------
+
+// GET /api/jobs/open — signed-in Guy only. Lists jobs with status "open", newest first.
+app.get('/api/jobs/open', requireAuth, (req, res) => {
+  if (req.user.role !== 'guy') {
+    return res.status(403).json({ error: 'Only guys can browse open jobs.' });
+  }
+  const db = store.load();
+  const jobs = db.jobs
+    .filter((j) => j.status === 'open')
+    .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+  return res.json({ jobs });
+});
+
+// GET /api/jobs/accepted — signed-in Guy only. Lists jobs that Guy accepted.
+app.get('/api/jobs/accepted', requireAuth, (req, res) => {
+  if (req.user.role !== 'guy') {
+    return res.status(403).json({ error: 'Only guys can list accepted jobs.' });
+  }
+  const db = store.load();
+  const jobs = db.jobs
+    .filter((j) => j.status === 'accepted' && j.workerId === req.user.id)
+    .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+  return res.json({ jobs });
+});
+
+// POST /api/jobs/:id/pickup — signed-in Guy only. An open job becomes
+// "accepted", with workerId set to the Guy and an acceptedAt timestamp.
+app.post('/api/jobs/:id/pickup', requireAuth, (req, res) => {
+  if (req.user.role !== 'guy') {
+    return res.status(403).json({ error: 'Only guys can pick up jobs.' });
+  }
+  const db = store.load();
+  const job = db.jobs.find((j) => j.id === req.params.id);
+  if (!job) {
+    return res.status(404).json({ error: 'Job not found.' });
+  }
+  if (job.status !== 'open') {
+    return res.status(409).json({ error: 'That job is no longer open.' });
+  }
+  job.status = 'accepted';
+  job.workerId = req.user.id;
+  job.acceptedAt = new Date().toISOString();
+  store.save(db);
+  return res.json({ job });
 });
 
 // GET /api/jobs/:id — signed-in user, own job only.

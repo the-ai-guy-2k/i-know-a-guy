@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>I Know A Guy — Browse Jobs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --navy:#182941;
+    --navy-2:#213756;
+    --gold:#CDA140;
+    --gold-dark:#a9862f;
+    --bg:#f4f5f7;
+    --surface:#ffffff;
+    --surface-2:#f8f9fb;
+    --text:#16202e;
+    --muted:#5c6a7d;
+    --border:#e2e6ec;
+    --error-bg:#fdf0ef;
+    --error-border:#f0c6c2;
+    --error-text:#8f2a22;
+    --open-bg:#e6f4ea;
+    --open-text:#1a6b35;
+    --open-dot:#2e9e4f;
+    --accepted-bg:#fdf3d7;
+    --accepted-text:#7a5c00;
+    --shadow:0 1px 3px rgba(24,41,65,.07),0 6px 20px rgba(24,41,65,.05);
+    --radius:16px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0e1622;
+      --surface:#182941;
+      --surface-2:#1e3353;
+      --text:#eef2f7;
+      --muted:#a7b4c6;
+      --border:#2c425f;
+      --error-bg:#3d1d1a;
+      --error-border:#6e3530;
+      --error-text:#f2b8b2;
+      --open-bg:#173a26;
+      --open-text:#8fd6a4;
+      --open-dot:#4cc26e;
+      --accepted-bg:#3a3010;
+      --accepted-text:#ecd27a;
+      --shadow:0 1px 3px rgba(0,0,0,.35),0 6px 20px rgba(0,0,0,.25);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    font-family:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    line-height:1.5;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+  }
+  a{color:inherit}
+  :focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:6px}
+
+  /* ---------- Brand header ---------- */
+  .brand{
+    background:var(--navy);
+    color:#fff;
+    padding:20px 20px 22px;
+  }
+  .brand-inner{
+    max-width:680px;margin:0 auto;
+    display:flex;align-items:center;gap:14px;
+  }
+  .brand-mark{
+    flex:0 0 auto;width:52px;height:52px;
+    border:1.5px solid rgba(205,161,64,.55);
+    border-radius:14px;
+    display:flex;align-items:center;justify-content:center;
+    background:rgba(205,161,64,.08);
+  }
+  .brand h1{
+    margin:0;font-size:1.55rem;font-weight:800;letter-spacing:-.02em;line-height:1.1;color:#fff;
+  }
+  .brand h1 .guy{color:var(--gold)}
+  .brand p{margin:3px 0 0;font-size:.92rem;color:#b9c6d8;font-weight:500}
+  .brand .home-link{
+    margin-left:auto;flex:0 0 auto;
+    color:#dbe4f0;text-decoration:none;font-size:.9rem;font-weight:600;
+    padding:10px 6px;min-height:44px;display:inline-flex;align-items:center;
+  }
+  .brand .home-link:hover{color:var(--gold)}
+
+  /* ---------- Layout ---------- */
+  main{
+    flex:1;width:100%;max-width:680px;margin:0 auto;
+    padding:24px 16px 48px;
+  }
+  .page-head{
+    display:flex;align-items:flex-end;justify-content:space-between;gap:16px;
+    margin:2px 2px 18px;
+  }
+  .page-head h2{margin:0;font-size:1.45rem;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+  .page-head .sub{margin:4px 0 0;color:var(--muted);font-size:.95rem}
+
+  /* ---------- Buttons ---------- */
+  .btn{
+    appearance:none;border:0;cursor:pointer;
+    font-family:inherit;font-size:1rem;font-weight:700;
+    min-height:52px;padding:12px 22px;border-radius:12px;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    text-decoration:none;text-align:center;
+    transition:background .15s ease,transform .05s ease;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn:disabled{opacity:.55;cursor:wait}
+  .btn-primary{background:var(--navy);color:#fff}
+  .btn-primary:hover:not(:disabled){background:var(--navy-2)}
+  @media (prefers-color-scheme: dark){
+    .btn-primary{background:var(--gold);color:#182941}
+    .btn-primary:hover:not(:disabled){background:#dcbc67}
+  }
+  .btn-gold{background:var(--gold);color:#182941}
+  .btn-gold:hover{background:#dcbc67}
+  .btn-outline{
+    background:transparent;color:var(--text);
+    border:1.5px solid var(--border);
+  }
+  .btn-outline:hover:not(:disabled){border-color:var(--gold)}
+  .btn-block{width:100%}
+  .btn-refresh{flex:0 0 auto;min-height:52px;padding:10px 18px;font-size:.95rem}
+
+  /* ---------- Cards ---------- */
+  .card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:24px 20px;
+  }
+  .card.center{text-align:center}
+  .card.center p{color:var(--muted)}
+  .card h3{margin:0 0 8px;font-size:1.3rem;font-weight:800;letter-spacing:-.01em}
+  .card p{margin:0 0 16px}
+  .card p:last-child{margin-bottom:0}
+
+  /* ---------- Job cards ---------- */
+  .job-list{display:flex;flex-direction:column;gap:14px}
+  .job-card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:20px;
+  }
+  .job-top{
+    display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+    margin-bottom:12px;
+  }
+  .job-car{
+    margin:0;font-size:1.3rem;font-weight:800;letter-spacing:-.015em;line-height:1.2;
+    overflow-wrap:anywhere;
+  }
+  .chip{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:.78rem;font-weight:700;letter-spacing:.02em;
+    padding:5px 11px;border-radius:999px;white-space:nowrap;line-height:1.3;
+  }
+  .chip-service{background:var(--gold);color:#182941}
+  .chip-open{background:var(--open-bg);color:var(--open-text)}
+  .chip-open::before{
+    content:"";width:7px;height:7px;border-radius:50%;background:var(--open-dot);flex:0 0 auto;
+  }
+  .chip-accepted{background:var(--accepted-bg);color:var(--accepted-text)}
+  .job-meta{display:flex;flex-direction:column;gap:9px;margin:0 0 16px}
+  .job-meta .row{display:flex;gap:10px;align-items:flex-start;font-size:.98rem}
+  .job-meta .row svg{flex:0 0 auto;margin-top:3px;color:var(--muted)}
+  .job-meta .label{color:var(--muted);font-weight:600;flex:0 0 76px}
+  .job-meta .value{font-weight:600;overflow-wrap:anywhere}
+  .job-notes{
+    background:var(--surface-2);border:1px solid var(--border);
+    border-radius:10px;padding:12px 14px;margin:0 0 16px;
+    font-size:.95rem;overflow-wrap:anywhere;white-space:pre-wrap;
+  }
+  .job-notes .nlabel{
+    display:block;font-size:.75rem;font-weight:700;letter-spacing:.06em;
+    text-transform:uppercase;color:var(--muted);margin-bottom:4px;
+  }
+  .job-actions{display:flex;align-items:center;gap:12px}
+  .job-actions .chip{margin-right:auto}
+
+  /* ---------- States ---------- */
+  .loading-card{
+    display:flex;flex-direction:column;align-items:center;gap:16px;
+    text-align:center;padding:44px 24px;
+  }
+  .spinner{
+    width:40px;height:40px;border-radius:50%;
+    border:4px solid var(--border);border-top-color:var(--gold);
+    animation:spin .8s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion: reduce){
+    .spinner{animation-duration:2.4s}
+    .btn{transition:none}
+  }
+  .loading-card p{margin:0;color:var(--muted);font-weight:600}
+
+  .error-box{
+    background:var(--error-bg);border:1px solid var(--error-border);color:var(--error-text);
+    border-radius:12px;padding:14px 16px;margin-bottom:16px;
+    font-weight:600;font-size:.97rem;overflow-wrap:anywhere;
+  }
+  [hidden]{display:none !important}
+
+  /* ---------- Confirmation ---------- */
+  .confirm-check{
+    width:72px;height:72px;margin:2px auto 18px;border-radius:50%;
+    background:rgba(205,161,64,.14);
+    border:2px solid var(--gold);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .confirm-details{
+    text-align:left;border-top:1px solid var(--border);margin:20px 0 22px;
+  }
+  .confirm-details .drow{
+    display:flex;gap:12px;padding:11px 2px;border-bottom:1px solid var(--border);
+    font-size:.98rem;align-items:center;
+  }
+  .confirm-details .dlabel{color:var(--muted);font-weight:600;flex:0 0 92px}
+  .confirm-details .dvalue{font-weight:700;overflow-wrap:anywhere}
+
+  .gate-icon{
+    width:60px;height:60px;margin:0 auto 16px;border-radius:50%;
+    background:var(--surface-2);border:1px solid var(--border);
+    display:flex;align-items:center;justify-content:center;color:var(--muted);
+  }
+
+  footer{
+    padding:0 16px 28px;text-align:center;color:var(--muted);font-size:.85rem;
+  }
+  footer a{font-weight:600;padding:8px 4px;display:inline-block;min-height:36px}
+
+  @media (max-width:420px){
+    .brand h1{font-size:1.35rem}
+    .brand-mark{width:46px;height:46px}
+    .page-head{flex-wrap:wrap}
+    .job-meta .label{flex-basis:64px}
+    .job-actions{flex-wrap:wrap}
+  }
+</style>
+</head>
+<body>
+
+<header class="brand">
+  <div class="brand-inner">
+    <div class="brand-mark" aria-hidden="true">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#CDA140" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M5 11.5 6.6 6.9A2 2 0 0 1 8.5 5.5h7a2 2 0 0 1 1.9 1.4L19 11.5"/>
+        <path d="M4 11.5h16a1 1 0 0 1 1 1V17a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-1H6v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-4.5a1 1 0 0 1 1-1Z"/>
+        <circle cx="7.5" cy="14.2" r=".4" fill="#CDA140"/>
+        <circle cx="16.5" cy="14.2" r=".4" fill="#CDA140"/>
+        <path d="M9.5 14.2h5"/>
+      </svg>
+    </div>
+    <div>
+      <h1>I Know A <span class="guy">Guy</span></h1>
+      <p>Car detailing, booked in minutes</p>
+    </div>
+    <a class="home-link" href="/">Home</a>
+  </div>
+</header>
+
+<main>
+  <!-- Loading -->
+  <section id="view-loading" class="card loading-card" aria-live="polite">
+    <div class="spinner" role="status" aria-label="Loading"></div>
+    <p id="loading-text">One moment — finding open jobs…</p>
+  </section>
+
+  <!-- Sign-in gate -->
+  <section id="view-signin" class="card center" hidden>
+    <div class="gate-icon" aria-hidden="true">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+    </div>
+    <h3>Sign in needed</h3>
+    <p>You need to sign in with your Guy account to browse open jobs.</p>
+    <a class="btn btn-gold btn-block" href="/signup.html">Sign in</a>
+  </section>
+
+  <!-- Guys only -->
+  <section id="view-guysonly" class="card center" hidden>
+    <div class="gate-icon" aria-hidden="true">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
+    </div>
+    <h3>Guys only</h3>
+    <p>Browsing and picking up jobs is for Guy accounts. You're signed in as a client — clients post jobs, Guys pick them up.</p>
+    <a class="btn btn-outline btn-block" href="/">Back to home</a>
+  </section>
+
+  <!-- Job board -->
+  <section id="view-board" hidden>
+    <div class="page-head">
+      <div>
+        <h2>Open jobs</h2>
+        <p class="sub" id="board-sub">Jobs near you, newest first.</p>
+      </div>
+      <button type="button" class="btn btn-outline btn-refresh" id="btn-refresh-top">Refresh</button>
+    </div>
+
+    <div id="board-error" class="error-box" role="alert" hidden></div>
+
+    <div id="board-loading" class="card loading-card" hidden>
+      <div class="spinner" role="status" aria-label="Loading"></div>
+      <p>One moment — finding open jobs…</p>
+    </div>
+
+    <div id="job-list" class="job-list" aria-live="polite"></div>
+
+    <div id="board-empty" class="card center" hidden>
+      <h3>No open jobs right now</h3>
+      <p>There are no open jobs right now. Check back soon — new detailing jobs come in throughout the day.</p>
+      <button type="button" class="btn btn-primary btn-block" id="btn-refresh-empty">Refresh</button>
+    </div>
+  </section>
+
+  <!-- Confirmation -->
+  <section id="view-confirm" hidden>
+    <div class="card center">
+      <div class="confirm-check" aria-hidden="true">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#CDA140" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6.5 9.5 17 4 11.5"/></svg>
+      </div>
+      <h3>Job accepted</h3>
+      <p style="color:var(--muted)">This job is yours. Head to the location at the booked time.</p>
+      <div class="confirm-details" id="confirm-details"></div>
+      <button type="button" class="btn btn-primary btn-block" id="btn-back-board">Back to open jobs</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <a href="/">I Know A Guy — home</a>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var views = {
+    loading: document.getElementById("view-loading"),
+    signin: document.getElementById("view-signin"),
+    guysonly: document.getElementById("view-guysonly"),
+    board: document.getElementById("view-board"),
+    confirm: document.getElementById("view-confirm")
+  };
+  var loadingText = document.getElementById("loading-text");
+  var boardError = document.getElementById("board-error");
+  var boardLoading = document.getElementById("board-loading");
+  var boardEmpty = document.getElementById("board-empty");
+  var jobList = document.getElementById("job-list");
+  var boardSub = document.getElementById("board-sub");
+  var confirmDetails = document.getElementById("confirm-details");
+
+  function show(name) {
+    Object.keys(views).forEach(function (k) { views[k].hidden = k !== name; });
+    window.scrollTo(0, 0);
+  }
+
+  function getToken() {
+    try {
+      return localStorage.getItem("ikag_token") || sessionStorage.getItem("ikag_token") || "";
+    } catch (e) {
+      try { return sessionStorage.getItem("ikag_token") || ""; } catch (e2) { return ""; }
+    }
+  }
+
+  var token = getToken();
+
+  function authHeaders() {
+    return { "Authorization": "Bearer " + token };
+  }
+
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  function formatWhen(iso) {
+    if (!iso) return "";
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso);
+    return d.toLocaleString(undefined, {
+      weekday: "short", month: "short", day: "numeric", year: "numeric",
+      hour: "numeric", minute: "2-digit"
+    });
+  }
+
+  function jobRef(job) {
+    return "#" + String(job.id == null ? "" : job.id);
+  }
+
+  function showBoardError(msg) {
+    boardError.textContent = msg;
+    boardError.hidden = false;
+  }
+  function clearBoardError() {
+    boardError.textContent = "";
+    boardError.hidden = true;
+  }
+
+  function serverError(data, fallback) {
+    if (data && typeof data.error === "string" && data.error) return data.error;
+    if (data && typeof data.message === "string" && data.message) return data.message;
+    return fallback;
+  }
+
+  /* ---------------- Job board ---------------- */
+
+  function renderJob(job) {
+    var card = document.createElement("article");
+    card.className = "job-card";
+
+    var notesHtml = "";
+    if (job.notes && String(job.notes).trim() !== "") {
+      notesHtml =
+        '<p class="job-notes"><span class="nlabel">Notes</span>' + esc(job.notes) + "</p>";
+    }
+
+    card.innerHTML =
+      '<div class="job-top">' +
+        "<div>" +
+          '<h3 class="job-car">' + esc(job.car) + "</h3>" +
+          '<span class="chip chip-service" style="margin-top:8px">' + esc(job.service) + "</span>" +
+        "</div>" +
+        '<span class="chip chip-open">Open</span>' +
+      "</div>" +
+      '<div class="job-meta">' +
+        '<div class="row">' +
+          '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>' +
+          '<span class="label">Location</span><span class="value">' + esc(job.location) + "</span>" +
+        "</div>" +
+        '<div class="row">' +
+          '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>' +
+          '<span class="label">When</span><span class="value">' + esc(formatWhen(job.when)) + "</span>" +
+        "</div>" +
+      "</div>" +
+      notesHtml +
+      '<div class="job-actions">' +
+        '<span style="font-size:.85rem;color:var(--muted);font-weight:600">' + esc(jobRef(job)) + "</span>" +
+      "</div>";
+
+    var actions = card.querySelector(".job-actions");
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn btn-primary";
+    btn.style.flex = "1";
+    btn.textContent = "Pick Up";
+    btn.addEventListener("click", function () { pickUp(job, btn); });
+    actions.appendChild(btn);
+
+    return card;
+  }
+
+  function loadJobs() {
+    clearBoardError();
+    boardEmpty.hidden = true;
+    jobList.innerHTML = "";
+    boardLoading.hidden = false;
+
+    fetch("/api/jobs/open", { headers: authHeaders() })
+      .then(function (res) {
+        if (res.status === 401) { show("signin"); throw new Error("unauthorized"); }
+        return res.json().catch(function () { return {}; }).then(function (data) {
+          return { ok: res.ok, status: res.status, data: data };
+        });
+      })
+      .then(function (r) {
+        boardLoading.hidden = true;
+        if (!r.ok) {
+          showBoardError(serverError(r.data, "Could not load open jobs. Please try again."));
+          boardEmpty.hidden = false;
+          return;
+        }
+        var jobs = (r.data && Array.isArray(r.data.jobs)) ? r.data.jobs : [];
+        if (jobs.length === 0) {
+          boardSub.textContent = "Jobs near you, newest first.";
+          boardEmpty.hidden = false;
+          return;
+        }
+        boardSub.textContent = jobs.length + (jobs.length === 1 ? " open job" : " open jobs") + " — newest first.";
+        jobs.forEach(function (job) { jobList.appendChild(renderJob(job)); });
+      })
+      .catch(function (err) {
+        if (err && err.message === "unauthorized") return;
+        boardLoading.hidden = true;
+        showBoardError("Could not load open jobs. Check your connection and try Refresh.");
+        boardEmpty.hidden = false;
+      });
+  }
+
+  function showBoard() {
+    show("board");
+    loadJobs();
+  }
+
+  /* ---------------- Pick up ---------------- */
+
+  function pickUp(job, btn) {
+    clearBoardError();
+    var original = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "Picking up…";
+
+    fetch("/api/jobs/" + encodeURIComponent(job.id) + "/pickup", {
+      method: "POST",
+      headers: authHeaders()
+    })
+      .then(function (res) {
+        if (res.status === 401) { show("signin"); throw new Error("unauthorized"); }
+        return res.json().catch(function () { return {}; }).then(function (data) {
+          return { ok: res.ok, status: res.status, data: data };
+        });
+      })
+      .then(function (r) {
+        if (!r.ok) {
+          btn.disabled = false;
+          btn.textContent = original;
+          showBoardError(serverError(r.data,
+            r.status === 409 ? "That job was just taken by another Guy." :
+            r.status === 404 ? "That job is no longer available." :
+            "Could not pick up that job. Please try again."));
+          window.scrollTo(0, 0);
+          return;
+        }
+        var accepted = (r.data && r.data.job) ? r.data.job : job;
+        showConfirmation(accepted);
+      })
+      .catch(function (err) {
+        if (err && err.message === "unauthorized") return;
+        btn.disabled = false;
+        btn.textContent = original;
+        showBoardError("Could not pick up that job. Check your connection and try again.");
+        window.scrollTo(0, 0);
+      });
+  }
+
+  function detailRow(label, valueHtml) {
+    return '<div class="drow"><span class="dlabel">' + esc(label) + '</span><span class="dvalue">' + valueHtml + "</span></div>";
+  }
+
+  function showConfirmation(job) {
+    var whenText = formatWhen(job.when);
+    var html = "";
+    html += detailRow("Car", esc(job.car));
+    html += detailRow("Service", '<span class="chip chip-service">' + esc(job.service) + "</span>");
+    html += detailRow("Location", esc(job.location));
+    html += detailRow("When", esc(whenText));
+    if (job.notes && String(job.notes).trim() !== "") {
+      html += detailRow("Notes", esc(job.notes));
+    }
+    html += detailRow("Reference", esc(jobRef(job)));
+    if (job.acceptedAt) {
+      html += detailRow("Accepted", esc(formatWhen(job.acceptedAt)));
+    }
+    html += detailRow("Status", '<span class="chip chip-accepted">Accepted</span>');
+    confirmDetails.innerHTML = html;
+    show("confirm");
+  }
+
+  /* ---------------- Session gate ---------------- */
+
+  function init() {
+    if (!token) { show("signin"); return; }
+
+    loadingText.textContent = "One moment — finding open jobs…";
+    show("loading");
+
+    fetch("/api/me", { headers: authHeaders() })
+      .then(function (res) {
+        if (res.status === 401) { show("signin"); throw new Error("unauthorized"); }
+        return res.json().catch(function () { return {}; }).then(function (data) {
+          return { ok: res.ok, status: res.status, data: data };
+        });
+      })
+      .then(function (r) {
+        if (!r.ok) { show("signin"); return; }
+        var user = (r.data && r.data.user) ? r.data.user : r.data;
+        var role = user && user.role;
+        if (role === "client") { show("guysonly"); return; }
+        if (role === "guy") { showBoard(); return; }
+        show("signin");
+      })
+      .catch(function (err) {
+        if (err && err.message === "unauthorized") return;
+        show("signin");
+      });
+  }
+
+  document.getElementById("btn-refresh-top").addEventListener("click", loadJobs);
+  document.getElementById("btn-refresh-empty").addEventListener("click", loadJobs);
+  document.getElementById("btn-back-board").addEventListener("click", showBoard);
+
+  init();
+})();
+</script>
+</body>
+</html>
