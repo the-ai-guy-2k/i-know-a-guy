@@ -156,7 +156,7 @@ footer a:hover{color:var(--text);text-decoration:underline}
       <p class="brand-name">I Know <span>A Guy</span></p>
       <p class="tagline">Car detailing, booked in minutes</p>
     </div>
-    <a class="home-link" href="/">Home</a>
+    <a class="home-link" href="./">Home</a>
   </div>
 </header>
 
@@ -176,7 +176,7 @@ footer a:hover{color:var(--text);text-decoration:underline}
     <div class="icon" aria-hidden="true">🔒</div>
     <h2 id="signin-title">Sign in needed</h2>
     <p>You need to be signed in as a client to manage payment methods.</p>
-    <a class="btn btn-gold mt" href="/signup.html" style="min-width:160px">Sign in</a>
+    <a class="btn btn-gold mt" href="signup.html" style="min-width:160px">Sign in</a>
   </section>
 
   <!-- Clients only (Guy) -->
@@ -185,7 +185,7 @@ footer a:hover{color:var(--text);text-decoration:underline}
     <h2 id="guy-title">Clients only</h2>
     <p>Payment methods are for clients.</p>
     <p style="margin-top:8px">Clients add a card here so a hold can be placed when you pick up a job. You don’t need to add one.</p>
-    <a class="btn btn-gold mt" href="/" style="min-width:160px">Back to home</a>
+    <a class="btn btn-gold mt" href="./" style="min-width:160px">Back to home</a>
   </section>
 
   <!-- Client payment page -->
@@ -264,7 +264,7 @@ footer a:hover{color:var(--text);text-decoration:underline}
 </main>
 
 <footer>
-  <a href="/">I Know A Guy — home</a>
+  <a href="./">I Know A Guy — home</a>
 </footer>
 
 <script>
@@ -354,7 +354,7 @@ footer a:hover{color:var(--text);text-decoration:underline}
   function loadMethods(){
     methodsLoading.style.display = 'block';
     methodsEmpty.style.display = 'none';
-    return fetch('/api/payments/methods', { headers: authHeaders() })
+    return fetch('/api/i-know-a-guy/payments/methods', { headers: authHeaders() })
       .then(function(res){
         if(!res.ok) throw new Error('load');
         return res.json();
@@ -402,7 +402,7 @@ footer a:hover{color:var(--text);text-decoration:underline}
     submitBtn.disabled = true;
     submitBtn.textContent = 'Adding…';
 
-    fetch('/api/payments/methods', {
+    fetch('/api/i-know-a-guy/payments/methods', {
       method: 'POST',
       headers: authHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({ number: number, expiry: expiry, cvc: cvc, name: name })
@@ -432,7 +432,7 @@ footer a:hover{color:var(--text);text-decoration:underline}
     return;
   }
 
-  fetch('/api/me', { headers: authHeaders() })
+  fetch('/api/i-know-a-guy/me', { headers: authHeaders() })
     .then(function(res){
       if(res.status === 401 || res.status === 403){ show('signin'); return null; }
       if(!res.ok){ show('signin'); return null; }

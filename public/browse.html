@@ -271,7 +271,7 @@
       <h1>I Know A <span class="guy">Guy</span></h1>
       <p>Car detailing, booked in minutes</p>
     </div>
-    <a class="home-link" href="/">Home</a>
+    <a class="home-link" href="./">Home</a>
   </div>
 </header>
 
@@ -289,7 +289,7 @@
     </div>
     <h3>Sign in needed</h3>
     <p>You need to sign in with your Guy account to browse open jobs.</p>
-    <a class="btn btn-gold btn-block" href="/signup.html">Sign in</a>
+    <a class="btn btn-gold btn-block" href="signup.html">Sign in</a>
   </section>
 
   <!-- Guys only -->
@@ -299,7 +299,7 @@
     </div>
     <h3>Guys only</h3>
     <p>Browsing and picking up jobs is for Guy accounts. You're signed in as a client — clients post jobs, Guys pick them up.</p>
-    <a class="btn btn-outline btn-block" href="/">Back to home</a>
+    <a class="btn btn-outline btn-block" href="./">Back to home</a>
   </section>
 
   <!-- Job board -->
@@ -343,7 +343,7 @@
 </main>
 
 <footer>
-  <a href="/">I Know A Guy — home</a>
+  <a href="./">I Know A Guy — home</a>
 </footer>
 
 <script>
@@ -472,7 +472,7 @@
     jobList.innerHTML = "";
     boardLoading.hidden = false;
 
-    fetch("/api/jobs/open", { headers: authHeaders() })
+    fetch("/api/i-know-a-guy/jobs/open", { headers: authHeaders() })
       .then(function (res) {
         if (res.status === 401) { show("signin"); throw new Error("unauthorized"); }
         return res.json().catch(function () { return {}; }).then(function (data) {
@@ -516,7 +516,7 @@
     btn.disabled = true;
     btn.textContent = "Picking up…";
 
-    fetch("/api/jobs/" + encodeURIComponent(job.id) + "/pickup", {
+    fetch("/api/i-know-a-guy/jobs/" + encodeURIComponent(job.id) + "/pickup", {
       method: "POST",
       headers: authHeaders()
     })
@@ -580,7 +580,7 @@
     loadingText.textContent = "One moment — finding open jobs…";
     show("loading");
 
-    fetch("/api/me", { headers: authHeaders() })
+    fetch("/api/i-know-a-guy/me", { headers: authHeaders() })
       .then(function (res) {
         if (res.status === 401) { show("signin"); throw new Error("unauthorized"); }
         return res.json().catch(function () { return {}; }).then(function (data) {
