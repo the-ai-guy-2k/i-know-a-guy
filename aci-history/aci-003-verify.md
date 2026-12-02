@@ -99,3 +99,11 @@ real server was not run in this ACI (no browser in this environment).
   (`{"jobs":[],"payments":[],"ratings":[],"users":[]}`) before committing.
   Test data never committed.
 - `node --check server.js` passed after the service-label fix.
+
+## QEN verification (Dec 2, 2026 — independent re-test on branch aci-003-post-job)
+
+- PR #2 confirmed OPEN before merge: head `aci-003-post-job`, 6 files as listed.
+- QEN re-ran the flows live on port 3000: GET / 200; GET /post-job.html 200 (contains "Post a job", "Full Detail", "Interior"); Client posts job → 201, job j-0001, status `open`, all fields correct; Guy posts → 403; no token → 401; bad service → 400; GET /api/jobs/mine → only the posting client's job; GET /api/jobs/j-0001 owner → 200; Guy reads it → 403; missing id → 404; db.json held j-0001:open. Results match the AIW's record exactly.
+- Server stopped after test; port 3000 free; db.json reset; back on main, tree clean.
+- PR #2 merged by QEN (`7fc3a51`), branch deleted.
+- **VERDICT: ACI-003 VERIFIED.** Next: ACI-004.
