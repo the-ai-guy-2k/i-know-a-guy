@@ -105,6 +105,23 @@ function nextPaymentId(db) {
   return 'pay-' + String(db.payments.length + 1).padStart(4, '0');
 }
 
+function nextRatingId(db) {
+  return 'r-' + String(db.ratings.length + 1).padStart(4, '0');
+}
+
+// Public shape for a rating record.
+function publicRating(r) {
+  return {
+    id: r.id,
+    jobId: r.jobId,
+    clientId: r.clientId,
+    workerId: r.workerId,
+    stars: r.stars,
+    comment: r.comment || '',
+    createdAt: r.createdAt,
+  };
+}
+
 // Public shapes: never include a full card number or CVC.
 function publicMethod(m) {
   return {
@@ -148,6 +165,8 @@ module.exports = {
   cvcValid,
   nextMethodId,
   nextPaymentId,
+  nextRatingId,
   publicMethod,
   publicPayment,
+  publicRating,
 };
