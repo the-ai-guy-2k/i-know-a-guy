@@ -1,0 +1,738 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <!-- Empty inline icon: stops the browser fetching /favicon.ico, which
+         lives outside the artifact's routes and 404s. -->
+    <link rel="icon" href="data:," />
+    <title>I Know A Guy — Post a Job</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --navy: #182941;
+        --navy-deep: #101c2e;
+        --gold: #cda140;
+        --gold-strong: #b8892c;
+        --bg: #eef1f5;
+        --card: #ffffff;
+        --ink: #16222f;
+        --muted: #5d6f83;
+        --line: #d9e0e9;
+        --field-bg: #ffffff;
+        --field-line: #c6d0dd;
+        --option-bg: #f7f9fb;
+        --option-selected-bg: #eef2f8;
+        --error-bg: #fdf0ef;
+        --error-line: #eec5c1;
+        --error-ink: #9c2b21;
+        --header-sub: #b9c7da;
+        --shadow: 0 10px 30px rgba(24, 41, 65, 0.10), 0 2px 6px rgba(24, 41, 65, 0.06);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --navy: #22385a;
+          --navy-deep: #0b141f;
+          --gold: #d9b45c;
+          --gold-strong: #e5c26e;
+          --bg: #0c1420;
+          --card: #16233a;
+          --ink: #eaf0f7;
+          --muted: #9db0c6;
+          --line: #2a3c58;
+          --field-bg: #0f1b2e;
+          --field-line: #33465f;
+          --option-bg: #1a2a44;
+          --option-selected-bg: #203453;
+          --error-bg: #3a1d1a;
+          --error-line: #6e352e;
+          --error-ink: #f2b8b1;
+          --header-sub: #a9bcd4;
+          --shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.35);
+        }
+      }
+
+      * { box-sizing: border-box; }
+      [hidden] { display: none !important; }
+
+      body {
+        margin: 0;
+        font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* ---------- Brand header ---------- */
+      .brand {
+        background: var(--navy);
+        color: #fff;
+      }
+      @media (prefers-color-scheme: dark) {
+        .brand { background: var(--navy-deep); }
+      }
+      .brand-inner {
+        max-width: 640px;
+        margin: 0 auto;
+        padding: 18px 20px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .brand-mark {
+        flex: 0 0 auto;
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        background: rgba(205, 161, 64, 0.16);
+        border: 1px solid rgba(205, 161, 64, 0.45);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .brand-name {
+        font-size: 20px;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+        line-height: 1.15;
+      }
+      .brand-name em {
+        font-style: normal;
+        color: var(--gold);
+      }
+      .brand-sub {
+        font-size: 13px;
+        color: var(--header-sub);
+        margin-top: 1px;
+      }
+
+      /* ---------- Layout & card ---------- */
+      main {
+        max-width: 640px;
+        margin: 0 auto;
+        padding: 28px 16px 56px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        box-shadow: var(--shadow);
+        padding: 28px 24px;
+      }
+      @media (max-width: 480px) {
+        .card { padding: 24px 18px; }
+      }
+
+      h1 {
+        font-size: 26px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        margin: 0 0 6px;
+        color: var(--ink);
+      }
+      .lede {
+        margin: 0 0 24px;
+        font-size: 15px;
+        line-height: 1.5;
+        color: var(--muted);
+      }
+      .message-text {
+        margin: 0 0 22px;
+        font-size: 15px;
+        line-height: 1.55;
+        color: var(--muted);
+      }
+
+      /* ---------- Buttons ---------- */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 52px;
+        padding: 0 22px;
+        border-radius: 10px;
+        border: 0;
+        font: inherit;
+        font-size: 16px;
+        font-weight: 700;
+        cursor: pointer;
+        text-decoration: none;
+        transition: background 0.15s ease, transform 0.05s ease;
+      }
+      .btn:active { transform: translateY(1px); }
+      .btn-primary {
+        background: var(--navy);
+        color: #fff;
+        width: 100%;
+      }
+      .btn-primary:hover { background: #20375a; }
+      @media (prefers-color-scheme: dark) {
+        .btn-primary { background: #2a4a7d; }
+        .btn-primary:hover { background: #33588f; }
+      }
+      .btn-primary:disabled {
+        opacity: 0.65;
+        cursor: wait;
+      }
+      .btn-gold {
+        background: var(--gold);
+        color: #182941;
+      }
+      .btn-gold:hover { background: var(--gold-strong); color: #fff; }
+      .btn-ghost {
+        background: transparent;
+        color: var(--ink);
+        border: 1.5px solid var(--field-line);
+        width: 100%;
+      }
+      .btn-ghost:hover { border-color: var(--muted); }
+      .btn:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible {
+        outline: 3px solid rgba(205, 161, 64, 0.55);
+        outline-offset: 2px;
+      }
+
+      /* ---------- Form ---------- */
+      .field { margin-bottom: 22px; }
+      .field label, .field .group-label {
+        display: block;
+        font-size: 14px;
+        font-weight: 700;
+        margin-bottom: 8px;
+        color: var(--ink);
+      }
+      .field .optional {
+        font-weight: 500;
+        color: var(--muted);
+      }
+      .hint {
+        font-size: 13px;
+        color: var(--muted);
+        margin: 6px 0 0;
+      }
+      input[type="text"], input[type="date"], input[type="time"], textarea {
+        width: 100%;
+        min-height: 52px;
+        padding: 13px 14px;
+        font: inherit;
+        font-size: 16px;
+        color: var(--ink);
+        background: var(--field-bg);
+        border: 1.5px solid var(--field-line);
+        border-radius: 10px;
+        appearance: none;
+      }
+      textarea {
+        min-height: 92px;
+        resize: vertical;
+        line-height: 1.45;
+      }
+      input::placeholder, textarea::placeholder { color: var(--muted); opacity: 0.75; }
+      input:focus, textarea:focus {
+        border-color: var(--gold);
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(205, 161, 64, 0.25);
+      }
+
+      .when-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      @media (max-width: 420px) {
+        .when-grid { grid-template-columns: 1fr; }
+      }
+
+      /* Package picker */
+      .packages {
+        display: grid;
+        gap: 10px;
+      }
+      .package {
+        position: relative;
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        padding: 15px 16px;
+        min-height: 52px;
+        background: var(--option-bg);
+        border: 1.5px solid var(--field-line);
+        border-radius: 12px;
+        cursor: pointer;
+      }
+      .package input[type="radio"] {
+        appearance: none;
+        -webkit-appearance: none;
+        flex: 0 0 auto;
+        width: 22px;
+        height: 22px;
+        margin: 1px 0 0;
+        border-radius: 50%;
+        border: 2px solid var(--field-line);
+        background: var(--field-bg);
+        cursor: pointer;
+      }
+      .package input[type="radio"]:checked {
+        border-color: var(--gold);
+        background: var(--gold);
+        box-shadow: inset 0 0 0 4px var(--field-bg);
+      }
+      .package .pkg-name {
+        font-size: 16px;
+        font-weight: 700;
+        line-height: 1.3;
+      }
+      .package .pkg-desc {
+        font-size: 13.5px;
+        line-height: 1.45;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+      .package:has(input:checked) {
+        border-color: var(--navy);
+        background: var(--option-selected-bg);
+      }
+      @media (prefers-color-scheme: dark) {
+        .package:has(input:checked) { border-color: var(--gold); }
+      }
+      .package:has(input:focus-visible) {
+        outline: 3px solid rgba(205, 161, 64, 0.55);
+        outline-offset: 2px;
+      }
+
+      .form-error {
+        background: var(--error-bg);
+        border: 1px solid var(--error-line);
+        color: var(--error-ink);
+        border-radius: 10px;
+        padding: 12px 14px;
+        font-size: 14.5px;
+        line-height: 1.45;
+        margin-bottom: 20px;
+      }
+
+      /* ---------- Loading ---------- */
+      .loading-wrap {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 8px 0;
+      }
+      .spinner {
+        flex: 0 0 auto;
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        border: 3px solid var(--line);
+        border-top-color: var(--gold);
+        animation: spin 0.8s linear infinite;
+      }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      @media (prefers-reduced-motion: reduce) {
+        .spinner { animation-duration: 2.4s; }
+        .btn { transition: none; }
+      }
+      .loading-wrap p {
+        margin: 0;
+        font-size: 15px;
+        color: var(--muted);
+      }
+
+      /* ---------- Confirmation ---------- */
+      .done-badge {
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        background: rgba(205, 161, 64, 0.16);
+        border: 1.5px solid var(--gold);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 18px;
+      }
+      .status-chip {
+        display: inline-block;
+        font-size: 12.5px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--gold-strong);
+        background: rgba(205, 161, 64, 0.14);
+        border: 1px solid rgba(205, 161, 64, 0.5);
+        border-radius: 999px;
+        padding: 4px 11px;
+        margin-bottom: 14px;
+      }
+      dl.job-details {
+        margin: 0 0 24px;
+        border-top: 1px solid var(--line);
+      }
+      dl.job-details .row {
+        display: grid;
+        grid-template-columns: 108px 1fr;
+        gap: 12px;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      dl.job-details dt {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--muted);
+        padding-top: 2px;
+      }
+      dl.job-details dd {
+        margin: 0;
+        font-size: 15.5px;
+        font-weight: 500;
+        line-height: 1.45;
+        overflow-wrap: anywhere;
+      }
+      @media (max-width: 420px) {
+        dl.job-details .row { grid-template-columns: 1fr; gap: 2px; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="brand">
+      <div class="brand-inner">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="30" height="30" viewBox="0 0 64 44" fill="none" aria-hidden="true">
+            <path d="M5 30.5 9.6 17a6 6 0 0 1 5.6-4h21.1a6 6 0 0 1 4.7 2.3L48 25l6.6 1.7A4.5 4.5 0 0 1 58 31v4.5h-6.4" stroke="#CDA140" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M5 35.5h7.6M25.9 35.5h12.2" stroke="#CDA140" stroke-width="3.4" stroke-linecap="round"/>
+            <circle cx="19.2" cy="35.5" r="4.6" stroke="#CDA140" stroke-width="3.4"/>
+            <circle cx="44.9" cy="35.5" r="4.6" stroke="#CDA140" stroke-width="3.4"/>
+            <path d="M27.5 13v12M27.5 13h8.8a3 3 0 0 1 2.4 1.2L44 21" stroke="#CDA140" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.65"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">I Know A <em>Guy</em></div>
+          <div class="brand-sub">Car detailing, booked in minutes</div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- Checking the session -->
+      <section class="card" id="state-loading" aria-live="polite">
+        <div class="loading-wrap">
+          <div class="spinner" aria-hidden="true"></div>
+          <p>One moment — checking your account…</p>
+        </div>
+      </section>
+
+      <!-- Not signed in -->
+      <section class="card" id="state-signin" hidden>
+        <h1>Sign in to post a job</h1>
+        <p class="message-text">You need a client account to post a detailing job. Sign in, or create an account first — it only takes a minute.</p>
+        <a class="btn btn-gold" href="/signup.html">Sign in or create an account</a>
+      </section>
+
+      <!-- Signed in as a Guy -->
+      <section class="card" id="state-clients-only" hidden>
+        <h1>Clients only</h1>
+        <p class="message-text">Posting jobs is for client accounts. You're signed in as a Guy — your account picks up jobs instead of posting them.</p>
+      </section>
+
+      <!-- The booking form (clients) -->
+      <section class="card" id="state-form" hidden>
+        <h1>Post a job</h1>
+        <p class="lede">Your job posts as open — a Guy nearby can claim it.</p>
+
+        <div class="form-error" id="form-error" role="alert" hidden></div>
+
+        <form id="job-form" novalidate>
+          <div class="field">
+            <label for="car">Your car</label>
+            <input type="text" id="car" name="car" placeholder="e.g. 2022 Toyota Camry" autocomplete="off" required />
+            <p class="hint">Year, make &amp; model — or just describe it.</p>
+          </div>
+
+          <div class="field">
+            <span class="group-label" id="service-label">Detailing package</span>
+            <div class="packages" role="radiogroup" aria-labelledby="service-label">
+              <label class="package">
+                <input type="radio" name="service" value="Interior Detail" />
+                <span>
+                  <span class="pkg-name">Interior Detail</span>
+                  <span class="pkg-desc" style="display:block">Vacuum, seats &amp; carpets, dash, console and inside glass.</span>
+                </span>
+              </label>
+              <label class="package">
+                <input type="radio" name="service" value="Exterior Detail" />
+                <span>
+                  <span class="pkg-name">Exterior Detail</span>
+                  <span class="pkg-desc" style="display:block">Hand wash, wax, wheels &amp; tires, outside glass.</span>
+                </span>
+              </label>
+              <label class="package">
+                <input type="radio" name="service" value="Full Detail" checked />
+                <span>
+                  <span class="pkg-name">Full Detail</span>
+                  <span class="pkg-desc" style="display:block">Everything inside and out — the complete reset.</span>
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="location">Where</label>
+            <input type="text" id="location" name="location" placeholder="Street address, city" autocomplete="street-address" required />
+            <p class="hint">Where the car will be parked.</p>
+          </div>
+
+          <div class="field">
+            <span class="group-label" id="when-label">When</span>
+            <div class="when-grid" role="group" aria-labelledby="when-label">
+              <input type="date" id="date" name="date" aria-label="Date" required />
+              <input type="time" id="time" name="time" aria-label="Time" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="notes">Notes for your Guy <span class="optional">(optional)</span></label>
+            <textarea id="notes" name="notes" placeholder="Gate code, where the keys will be, a stain on the back seat — anything that helps."></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary" id="submit-btn">Post job</button>
+        </form>
+      </section>
+
+      <!-- Confirmation -->
+      <section class="card" id="state-done" hidden>
+        <div class="done-badge" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4.5 12.5 9.8 17.8 19.5 6.5" stroke="#CDA140" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h1>Job posted</h1>
+        <p class="lede">Your job is open — a Guy can now claim it.</p>
+        <span class="status-chip" id="done-status" hidden></span>
+        <dl class="job-details">
+          <div class="row">
+            <dt>Car</dt>
+            <dd id="done-car"></dd>
+          </div>
+          <div class="row">
+            <dt>Package</dt>
+            <dd id="done-service"></dd>
+          </div>
+          <div class="row">
+            <dt>Where</dt>
+            <dd id="done-location"></dd>
+          </div>
+          <div class="row">
+            <dt>When</dt>
+            <dd id="done-when"></dd>
+          </div>
+          <div class="row" id="done-notes-row" hidden>
+            <dt>Notes</dt>
+            <dd id="done-notes"></dd>
+          </div>
+          <div class="row" id="done-ref-row" hidden>
+            <dt>Job reference</dt>
+            <dd id="done-ref"></dd>
+          </div>
+        </dl>
+        <button type="button" class="btn btn-ghost" id="again-btn">Post another job</button>
+      </section>
+    </main>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var TOKEN_KEY = "ikag_token";
+
+        function getToken() {
+          try {
+            return localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY);
+          } catch (e) {
+            return null;
+          }
+        }
+
+        var token = getToken();
+
+        var stateIds = ["state-loading", "state-signin", "state-clients-only", "state-form", "state-done"];
+        function show(stateId) {
+          stateIds.forEach(function (id) {
+            document.getElementById(id).hidden = id !== stateId;
+          });
+          window.scrollTo(0, 0);
+        }
+
+        /* ---------- Session gate ---------- */
+        function checkSession() {
+          if (!token) {
+            show("state-signin");
+            return;
+          }
+          show("state-loading");
+          fetch("/api/me", {
+            headers: { "Authorization": "Bearer " + token }
+          }).then(function (res) {
+            if (!res.ok) throw new Error("not signed in");
+            return res.json();
+          }).then(function (data) {
+            var user = (data && data.user) || data;
+            if (user && user.role === "client") {
+              show("state-form");
+            } else if (user) {
+              show("state-clients-only");
+            } else {
+              show("state-signin");
+            }
+          }).catch(function () {
+            show("state-signin");
+          });
+        }
+
+        /* ---------- Form ---------- */
+        var form = document.getElementById("job-form");
+        var errorBox = document.getElementById("form-error");
+        var submitBtn = document.getElementById("submit-btn");
+        var dateInput = document.getElementById("date");
+
+        // Earliest bookable day is today.
+        (function setMinDate() {
+          var now = new Date();
+          var mm = String(now.getMonth() + 1).padStart(2, "0");
+          var dd = String(now.getDate()).padStart(2, "0");
+          dateInput.min = now.getFullYear() + "-" + mm + "-" + dd;
+        })();
+
+        function showError(message) {
+          errorBox.textContent = message;
+          errorBox.hidden = false;
+        }
+        function hideError() {
+          errorBox.hidden = true;
+          errorBox.textContent = "";
+        }
+        function setBusy(busy) {
+          submitBtn.disabled = busy;
+          submitBtn.textContent = busy ? "Posting…" : "Post job";
+        }
+
+        function formatWhen(when) {
+          // Expected shape: "YYYY-MM-DDTHH:MM" — render it in local time.
+          var match = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/.exec(when || "");
+          if (!match) return when || "";
+          var d = new Date(+match[1], +match[2] - 1, +match[3], +match[4], +match[5]);
+          return d.toLocaleDateString(undefined, {
+            weekday: "long", month: "long", day: "numeric", year: "numeric"
+          }) + " · " + d.toLocaleTimeString(undefined, {
+            hour: "numeric", minute: "2-digit"
+          });
+        }
+
+        function renderConfirmation(job, submitted) {
+          var car = job.car || submitted.car;
+          var service = job.service || submitted.service;
+          var location = job.location || submitted.location;
+          var when = job.when || submitted.when;
+          var notes = (job.notes != null ? job.notes : submitted.notes) || "";
+
+          document.getElementById("done-car").textContent = car;
+          document.getElementById("done-service").textContent = service;
+          document.getElementById("done-location").textContent = location;
+          document.getElementById("done-when").textContent = formatWhen(when);
+
+          var notesRow = document.getElementById("done-notes-row");
+          if (notes) {
+            document.getElementById("done-notes").textContent = notes;
+            notesRow.hidden = false;
+          } else {
+            notesRow.hidden = true;
+          }
+
+          var statusChip = document.getElementById("done-status");
+          if (job.status) {
+            statusChip.textContent = "Status: " + job.status;
+            statusChip.hidden = false;
+          } else {
+            statusChip.hidden = true;
+          }
+
+          var refRow = document.getElementById("done-ref-row");
+          if (job.id != null) {
+            document.getElementById("done-ref").textContent = "#" + job.id;
+            refRow.hidden = false;
+          } else {
+            refRow.hidden = true;
+          }
+
+          show("state-done");
+        }
+
+        form.addEventListener("submit", function (event) {
+          event.preventDefault();
+          hideError();
+
+          var car = document.getElementById("car").value.trim();
+          var serviceInput = form.querySelector('input[name="service"]:checked');
+          var service = serviceInput ? serviceInput.value : "";
+          var location = document.getElementById("location").value.trim();
+          var date = dateInput.value;
+          var time = document.getElementById("time").value;
+          var notes = document.getElementById("notes").value.trim();
+
+          if (!car) { showError("Add your car — year, make and model, or a short description."); return; }
+          if (!service) { showError("Pick a detailing package."); return; }
+          if (!location) { showError("Add the address where the car will be."); return; }
+          if (!date || !time) { showError("Pick a date and time for the job."); return; }
+
+          var submitted = {
+            car: car,
+            service: service,
+            location: location,
+            when: date + "T" + time,
+            notes: notes
+          };
+
+          setBusy(true);
+          fetch("/api/jobs", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": "Bearer " + token
+            },
+            body: JSON.stringify(submitted)
+          }).then(function (res) {
+            return res.json().catch(function () { return {}; }).then(function (body) {
+              return { ok: res.ok, status: res.status, body: body };
+            });
+          }).then(function (result) {
+            setBusy(false);
+            if (result.status === 401) {
+              show("state-signin");
+              return;
+            }
+            if (!result.ok) {
+              var message = (result.body && (result.body.error || result.body.message)) ||
+                "Something went wrong posting your job. Please try again.";
+              showError(message);
+              return;
+            }
+            var job = (result.body && (result.body.job || result.body)) || {};
+            renderConfirmation(job, submitted);
+          }).catch(function () {
+            setBusy(false);
+            showError("Couldn't reach the server. Check your connection and try again.");
+          });
+        });
+
+        document.getElementById("again-btn").addEventListener("click", function () {
+          form.reset();
+          hideError();
+          show("state-form");
+        });
+
+        checkSession();
+      })();
+    </script>
+  </body>
+</html>
