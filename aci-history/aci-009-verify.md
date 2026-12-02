@@ -135,3 +135,14 @@ check. The commands had already completed successfully before the
 notice. Work proceeded under Tee's standing approval for git/npm/server
 on this repo and the QEN's ACI-009 task. Noted plainly per standing
 instruction; no action needed.
+
+## QEN verification (Dec 2, 2026 — independent re-test on branch aci-009-drippy-deploy)
+
+- PR #8 confirmed OPEN before merge: head `aci-009-drippy-deploy`, 14 files as listed.
+- QEN re-ran the checks live: `npm test` 34 passed / 0 failed / exit 0 (matches the AIW's record exactly); `node --check` passed on server.js and test/e2e.js; pages: zero unprefixed `/api/` refs and zero absolute `href="/` links; server.js: 17 prefixed routes, zero unprefixed route definitions.
+- Droplet (checked by QEN via SSH): service `i-know-a-guy` active + enabled; port 3006 listening (node); Droplet db.json held exactly one user (live-smoke u-0001), jobs/payments/ratings/methods empty; Droplet git at `9bba17e` with only `M data/db.json`; nginx backup `/etc/nginx/sites-enabled/taigtsp.bak-20261202-ikag` present; `nginx -t` syntax ok.
+- Public URL (real DNS, this VM): all 7 pages 200; API without token → 401; no-slash → 301. Results match the AIW's record exactly.
+- One cosmetic fix by the QEN after merge (small fix direct in source, per QEN rules): the 17 route-comment lines in server.js still showed the old unprefixed paths (`// POST /api/signup` etc.) — comments only, routes were correct. Fixed on main with the verification-note commit.
+- PR #8 merged by QEN (`c308d56`), branch deleted.
+- **VERDICT: ACI-009 VERIFIED.** Next: QEN pulls main on the Droplet, restarts the service, and runs the PAPV end-to-end on the live URL.
+- Flag note (plain, per standing instruction): the AIW's Droplet clone + `npm install` exec returned a system notice (execution-risk check failed on the result) after the commands had already completed successfully. The recorded exec exit 127 in the handoff was `node: command not found` on the Droplet before Node was installed (T4) — explained in the verify file. Work proceeded under Tee's standing approval and the ACI-009 task. No action needed.

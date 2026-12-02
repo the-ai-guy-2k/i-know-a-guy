@@ -44,7 +44,7 @@ function isEmail(value) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 }
 
-// POST /api/signup — creates a user (role: guy | client) and returns a token.
+// POST /api/i-know-a-guy/signup — creates a user (role: guy | client) and returns a token.
 // Body: { firstName, lastName, email, phone, password, confirm, role, dob?, address? }
 app.post('/api/i-know-a-guy/signup', (req, res) => {
   const body = req.body || {};
@@ -83,7 +83,7 @@ app.post('/api/i-know-a-guy/signup', (req, res) => {
   return res.status(201).json({ token: newToken(user.id), user: publicUser(user) });
 });
 
-// POST /api/login — email + password check, returns a token.
+// POST /api/i-know-a-guy/login — email + password check, returns a token.
 app.post('/api/i-know-a-guy/login', (req, res) => {
   const { email, password } = req.body || {};
   if (!email || !password) {
@@ -97,7 +97,7 @@ app.post('/api/i-know-a-guy/login', (req, res) => {
   return res.json({ token: newToken(user.id), user: publicUser(user) });
 });
 
-// GET /api/me — Authorization: Bearer <token> -> user, no password in response.
+// GET /api/i-know-a-guy/me — Authorization: Bearer <token> -> user, no password in response.
 app.get('/api/i-know-a-guy/me', (req, res) => {
   const auth = req.headers.authorization || '';
   const token = auth.startsWith('Bearer ') ? auth.slice(7) : null;
@@ -134,7 +134,7 @@ function requireAuth(req, res, next) {
   next();
 }
 
-// POST /api/jobs — signed-in Client only. Creates a job with status "open".
+// POST /api/i-know-a-guy/jobs — signed-in Client only. Creates a job with status "open".
 // Body: { car, service (interior|exterior|full), location, when, notes? }
 app.post('/api/i-know-a-guy/jobs', requireAuth, (req, res) => {
   if (req.user.role !== 'client') {
@@ -174,7 +174,7 @@ app.post('/api/i-know-a-guy/jobs', requireAuth, (req, res) => {
   return res.status(201).json({ job });
 });
 
-// GET /api/jobs/mine — signed-in Client only. Lists only that client's jobs.
+// GET /api/i-know-a-guy/jobs/mine — signed-in Client only. Lists only that client's jobs.
 app.get('/api/i-know-a-guy/jobs/mine', requireAuth, (req, res) => {
   if (req.user.role !== 'client') {
     return res.status(403).json({ error: 'Only clients can list their jobs.' });
@@ -186,7 +186,7 @@ app.get('/api/i-know-a-guy/jobs/mine', requireAuth, (req, res) => {
 
 // ---------- browse + pickup (ACI-004) ----------
 
-// GET /api/jobs/open — signed-in Guy only. Lists jobs with status "open", newest first.
+// GET /api/i-know-a-guy/jobs/open — signed-in Guy only. Lists jobs with status "open", newest first.
 app.get('/api/i-know-a-guy/jobs/open', requireAuth, (req, res) => {
   if (req.user.role !== 'guy') {
     return res.status(403).json({ error: 'Only guys can browse open jobs.' });
@@ -198,7 +198,7 @@ app.get('/api/i-know-a-guy/jobs/open', requireAuth, (req, res) => {
   return res.json({ jobs });
 });
 
-// GET /api/jobs/accepted — signed-in Guy only. Lists jobs that Guy accepted.
+// GET /api/i-know-a-guy/jobs/accepted — signed-in Guy only. Lists jobs that Guy accepted.
 app.get('/api/i-know-a-guy/jobs/accepted', requireAuth, (req, res) => {
   if (req.user.role !== 'guy') {
     return res.status(403).json({ error: 'Only guys can list accepted jobs.' });
@@ -210,7 +210,7 @@ app.get('/api/i-know-a-guy/jobs/accepted', requireAuth, (req, res) => {
   return res.json({ jobs });
 });
 
-// POST /api/jobs/:id/pickup — signed-in Guy only. An open job becomes
+// POST /api/i-know-a-guy/jobs/:id/pickup — signed-in Guy only. An open job becomes
 // "accepted", with workerId set to the Guy and an acceptedAt timestamp.
 app.post('/api/i-know-a-guy/jobs/:id/pickup', requireAuth, (req, res) => {
   if (req.user.role !== 'guy') {
@@ -258,7 +258,7 @@ app.post('/api/i-know-a-guy/jobs/:id/pickup', requireAuth, (req, res) => {
 
 // ---------- complete + confirm (ACI-005) ----------
 
-// POST /api/jobs/:id/complete — signed-in Guy only. An accepted job becomes
+// POST /api/i-know-a-guy/jobs/:id/complete — signed-in Guy only. An accepted job becomes
 // "completed", with a completedAt timestamp. Check order: status first, then
 // worker — an open job has no workerId, so completing it must be a 409
 // (not accepted yet), not a 403.
@@ -283,7 +283,7 @@ app.post('/api/i-know-a-guy/jobs/:id/complete', requireAuth, (req, res) => {
   return res.json({ job });
 });
 
-// POST /api/jobs/:id/confirm — signed-in Client only. A completed job becomes
+// POST /api/i-know-a-guy/jobs/:id/confirm — signed-in Client only. A completed job becomes
 // "confirmed", with a confirmedAt timestamp.
 app.post('/api/i-know-a-guy/jobs/:id/confirm', requireAuth, (req, res) => {
   if (req.user.role !== 'client') {
@@ -313,7 +313,7 @@ app.post('/api/i-know-a-guy/jobs/:id/confirm', requireAuth, (req, res) => {
   return res.json({ job, payment: payment ? store.publicPayment(payment) : null });
 });
 
-// GET /api/jobs/:id — signed-in user, own job only.
+// GET /api/i-know-a-guy/jobs/:id — signed-in user, own job only.
 // A Guy requesting a client's job gets 403; a Client requesting another client's job gets 403.
 app.get('/api/i-know-a-guy/jobs/:id', requireAuth, (req, res) => {
   const db = store.load();
@@ -331,7 +331,7 @@ app.get('/api/i-know-a-guy/jobs/:id', requireAuth, (req, res) => {
 // Pretend money only. Test cards only. The full number and CVC never reach
 // the store — the sim tokenizes on success (pm_test_… + last4 + brand).
 
-// POST /api/payments/methods — signed-in Client only. Adds a test card.
+// POST /api/i-know-a-guy/payments/methods — signed-in Client only. Adds a test card.
 // Body: { number, expiry "MM/YY", cvc, name }. First method becomes default.
 app.post('/api/i-know-a-guy/payments/methods', requireAuth, (req, res) => {
   if (req.user.role !== 'client') {
@@ -376,7 +376,7 @@ app.post('/api/i-know-a-guy/payments/methods', requireAuth, (req, res) => {
   return res.status(201).json({ method: store.publicMethod(method) });
 });
 
-// GET /api/payments/methods — signed-in Client only. Lists only their methods.
+// GET /api/i-know-a-guy/payments/methods — signed-in Client only. Lists only their methods.
 app.get('/api/i-know-a-guy/payments/methods', requireAuth, (req, res) => {
   if (req.user.role !== 'client') {
     return res.status(403).json({ error: 'Only clients can list payment methods.' });
@@ -388,7 +388,7 @@ app.get('/api/i-know-a-guy/payments/methods', requireAuth, (req, res) => {
   return res.json({ methods });
 });
 
-// GET /api/payments/job/:id — the job's client or worker. Shows the payment
+// GET /api/i-know-a-guy/payments/job/:id — the job's client or worker. Shows the payment
 // record (status held/released, amount, method last4 + brand, timestamps).
 app.get('/api/i-know-a-guy/payments/job/:id', requireAuth, (req, res) => {
   const db = store.load();
@@ -408,7 +408,7 @@ app.get('/api/i-know-a-guy/payments/job/:id', requireAuth, (req, res) => {
 
 // ---------- ratings + minimal admin view (ACI-007) ----------
 
-// POST /api/jobs/:id/rating — signed-in Client only, must be the job's
+// POST /api/i-know-a-guy/jobs/:id/rating — signed-in Client only, must be the job's
 // client, job must be "confirmed". One rating per job.
 // Body: { stars: 1-5 integer, comment?: string }.
 app.post('/api/i-know-a-guy/jobs/:id/rating', requireAuth, (req, res) => {
@@ -449,7 +449,7 @@ app.post('/api/i-know-a-guy/jobs/:id/rating', requireAuth, (req, res) => {
   return res.status(201).json({ rating: store.publicRating(rating) });
 });
 
-// GET /api/ratings/worker/:workerId — any signed-in user. The worker's
+// GET /api/i-know-a-guy/ratings/worker/:workerId — any signed-in user. The worker's
 // ratings + average stars (1 decimal) + count. Unknown worker -> 404.
 app.get('/api/i-know-a-guy/ratings/worker/:workerId', requireAuth, (req, res) => {
   const db = store.load();
@@ -472,7 +472,7 @@ app.get('/api/i-know-a-guy/ratings/worker/:workerId', requireAuth, (req, res) =>
   });
 });
 
-// GET /api/admin/overview — any signed-in user (test build, no admin role).
+// GET /api/i-know-a-guy/admin/overview — any signed-in user (test build, no admin role).
 // Read-only counts: users, jobs, payments, ratings.
 app.get('/api/i-know-a-guy/admin/overview', requireAuth, (req, res) => {
   const db = store.load();
