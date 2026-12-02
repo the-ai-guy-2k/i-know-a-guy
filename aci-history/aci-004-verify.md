@@ -104,3 +104,11 @@ Server stopped; port 3104 free after the run.
 The first run of the test script cd'd to `/tmp` (server never started, all
 curls HTTP 000). Fixed the script's working directory to the repo root and
 re-ran: all tests above are from the second, clean run.
+
+## QEN verification (Dec 2, 2026 — independent re-test on branch aci-004-browse-pickup)
+
+- PR #3 confirmed OPEN before merge: head `aci-004-browse-pickup`, 6 files as listed.
+- QEN re-ran the flows live on port 3000: GET /browse.html 200 (contains Browse / Pick Up / open jobs); Client posted 2 jobs (201 each); open list → j-0002, j-0001 newest first; Client lists open → 403; no token → 401; Guy 1 picks up j-0001 → 200, status `accepted`; Guy 2 pickup of the same job → 409; missing pickup → 404; Guy 1 accepted → j-0001 only; Guy 2 accepted → empty; open after pickup → j-0002 only; Client pickup → 403; db.json held j-0001:accepted:u-0002, j-0002:open. Results match the AIW's record exactly.
+- Server stopped after test; port 3000 free; db.json reset; back on main, tree clean.
+- PR #3 merged by QEN (`2262cd0`), branch deleted.
+- **VERDICT: ACI-004 VERIFIED.** Next: ACI-005.
