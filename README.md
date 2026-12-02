@@ -30,3 +30,7 @@ Then open http://localhost:3000.
 
 - Pretend money only. No real money, no real card processing, no external services.
 - No secrets or credentials in this repo.
+
+## Prices (test only — ACI-006)
+
+- Interior Detail $79 · Exterior Detail $99 · Full Detail $149. Pretend money; the amount is held at accept and released at confirm. Tim's pick; Tee can change them.
