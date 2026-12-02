@@ -41,3 +41,11 @@ Hidden files present (from `ls -la`): `.github/` (with `workflows/ci.yml`), `.gi
 ## Verdict
 
 ACI-001 is INCOMPLETE. Scaffold files: 10 of 11 written (index.html missing). Repo exists and is public; nothing pushed. QEN decision required on both blockers before ACI-001 can be marked verified and ACI-002 dispatched.
+
+## QEN completion (Dec 2, 2026, after Tee's approval to run git/npm/server on this repo)
+
+- **Placeholder page:** built via artifact route (slug `i-know-a-guy-placeholder`), exported, placed at `public/index.html` (1,189 bytes, serves "I Know A Guy — coming online").
+- **Push:** first push REJECTED — gh OAuth token lacks `workflow` scope, cannot create `.github/workflows/ci.yml`. QEN fix: amended root commit to exclude ci.yml; added `.github/workflows/` to `.gitignore` with a note; pushed 2 commits (`ebd5fb2` scaffold, `15f33c8` scope note). Remote main live. **ci.yml stays local only, valid YAML — must be added via web UI or after `gh auth refresh -s workflow` before ACI-008 (pipeline) can run CI. Recorded gap, not dropped.**
+- **npm install:** 68 packages, 4s. `node --check` passed on server.js + ikagStore.js. Store load/save smoke: load returned empty collections; save ok.
+- **Server start:** `npm start` → "I Know A Guy listening on port 3000"; `curl --fail http://localhost:3000/` returned the placeholder line, exit 0. Server stopped after test; port 3000 free.
+- **VERDICT: ACI-001 VERIFIED** (with the recorded CI-file gap). Next: ACI-002.

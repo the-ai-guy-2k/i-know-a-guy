@@ -130,3 +130,12 @@ second, optional DOB/address never blocking), three endpoints, token
 sessions, both roles verified end-to-end by curl, users in db.json with
 correct roles, pages load, no scope creep (no jobs, payment, or ratings).
 Branch `aci-002-signup`, PR opened, NOT merged.
+
+## QEN verification (Dec 2, 2026 — independent re-test on branch aci-002-signup)
+
+- PR #1 confirmed OPEN before merge: head `aci-002-signup`, 6 files as listed. `node --check server.js` passed.
+- QEN re-ran the flows live on port 3000: GET / 200; GET /signup.html 200 (contains "Choose your role", Guy/Client cards, firstName fields); signup Guy → user u-0001, role guy, dob/address null; signup Client → user u-0002, role client, dob 1982-02-05 + address stored; login → token; GET /api/me with token → 200, no password field in body; wrong password → 401; duplicate email → 409; no token → 401. Results match the AIW's record exactly.
+- Server stopped after test; port 3000 free; db.json reset to committed empty schema (test users not committed).
+- Look: navy/gold, mobile-first, artifact audit passed (desktop + mobile screenshots matched brief). Final eyeball is the Operator's.
+- PR #1 merged by QEN (`1d467fd`), branch deleted.
+- **VERDICT: ACI-002 VERIFIED.** Next: ACI-003.
