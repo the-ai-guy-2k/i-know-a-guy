@@ -1,0 +1,15 @@
+[Unit]
+Description=I Know A Guy — mobile car detailing test app (QEN/ACI test build)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/i-know-a-guy
+Environment=PORT=3006
+Environment=NODE_ENV=production
+ExecStart=/usr/local/bin/node server.js
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

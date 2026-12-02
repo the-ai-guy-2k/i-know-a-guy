@@ -654,7 +654,7 @@
           signupSubmit.disabled = true;
           signupSubmit.textContent = "Creating account…";
 
-          fetch("/api/signup", {
+          fetch("/api/i-know-a-guy/signup", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(payload)
@@ -702,7 +702,7 @@
           loginSubmit.disabled = true;
           loginSubmit.textContent = "Logging in…";
 
-          fetch("/api/login", {
+          fetch("/api/i-know-a-guy/login", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ email: email, password: password })

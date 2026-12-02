@@ -427,7 +427,7 @@
       <section class="card" id="state-signin" hidden>
         <h1>Sign in to post a job</h1>
         <p class="message-text">You need a client account to post a detailing job. Sign in, or create an account first — it only takes a minute.</p>
-        <a class="btn btn-gold" href="/signup.html">Sign in or create an account</a>
+        <a class="btn btn-gold" href="signup.html">Sign in or create an account</a>
       </section>
 
       <!-- Signed in as a Guy -->
@@ -537,7 +537,7 @@
           </div>
         </dl>
         <button type="button" class="btn btn-ghost" id="again-btn">Post another job</button>
-        <p class="lede">A Guy can only pick up your job once you have a payment method on file — <a href="/payment.html">add a payment method</a>.</p>
+        <p class="lede">A Guy can only pick up your job once you have a payment method on file — <a href="payment.html">add a payment method</a>.</p>
       </section>
     </main>
 
@@ -572,7 +572,7 @@
             return;
           }
           show("state-loading");
-          fetch("/api/me", {
+          fetch("/api/i-know-a-guy/me", {
             headers: { "Authorization": "Bearer " + token }
           }).then(function (res) {
             if (!res.ok) throw new Error("not signed in");
@@ -695,7 +695,7 @@
           };
 
           setBusy(true);
-          fetch("/api/jobs", {
+          fetch("/api/i-know-a-guy/jobs", {
             method: "POST",
             headers: {
               "Content-Type": "application/json",

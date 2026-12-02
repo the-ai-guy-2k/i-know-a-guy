@@ -378,7 +378,7 @@
             <p class="tagline">Car detailing, booked in minutes</p>
           </div>
         </div>
-        <a class="home-link" href="/">Home</a>
+        <a class="home-link" href="./">Home</a>
       </div>
     </header>
 
@@ -396,7 +396,7 @@
         </div>
         <h2>Sign in needed</h2>
         <p>You need to sign in to see your jobs. Sign in or create an account to track your detailing jobs here.</p>
-        <a class="btn btn-gold" href="/signup.html">Sign in</a>
+        <a class="btn btn-gold" href="signup.html">Sign in</a>
       </section>
 
       <!-- Job list -->
@@ -437,7 +437,7 @@
           </div>
           <h2>No jobs yet</h2>
           <p>You haven't posted a detailing job yet. Post one and a Guy near you can pick it up.</p>
-          <a class="btn btn-gold" href="/post-job.html">Post a job</a>
+          <a class="btn btn-gold" href="post-job.html">Post a job</a>
         </div>
       </section>
 
@@ -454,7 +454,7 @@
     </main>
 
     <footer>
-      <a href="/">I Know A Guy — home</a> · <a href="/payment.html">Payment methods</a>
+      <a href="./">I Know A Guy — home</a> · <a href="payment.html">Payment methods</a>
     </footer>
 
     <script>
@@ -622,7 +622,7 @@
           rateDraft = {};
           jobsLoadingEl.classList.remove("hidden");
 
-          var path = role === "guy" ? "/api/jobs/accepted" : "/api/jobs/mine";
+          var path = role === "guy" ? "/api/i-know-a-guy/jobs/accepted" : "/api/i-know-a-guy/jobs/mine";
           api(path)
             .then(function (result) {
               jobsLoadingEl.classList.add("hidden");
@@ -702,7 +702,7 @@
           var ids = Object.keys(workerIds);
           if (!ids.length) return;
           Promise.all(ids.map(function (wid) {
-            return api("/api/ratings/worker/" + encodeURIComponent(wid)).then(function (result) {
+            return api("/api/i-know-a-guy/ratings/worker/" + encodeURIComponent(wid)).then(function (result) {
               if (result.status >= 200 && result.status < 300 && result.body && Array.isArray(result.body.ratings)) {
                 result.body.ratings.forEach(function (r) {
                   if (r.jobId) ratingsByJob[r.jobId] = r;
@@ -729,7 +729,7 @@
           var comment = commentEl ? commentEl.value : "";
           button.disabled = true;
           button.textContent = "Submitting…";
-          api("/api/jobs/" + encodeURIComponent(id) + "/rating", {
+          api("/api/i-know-a-guy/jobs/" + encodeURIComponent(id) + "/rating", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ stars: stars, comment: comment })
@@ -759,7 +759,7 @@
           var original = button.textContent;
           button.disabled = true;
           button.textContent = action === "complete" ? "Marking done…" : "Confirming…";
-          var path = "/api/jobs/" + encodeURIComponent(id) + (action === "complete" ? "/complete" : "/confirm");
+          var path = "/api/i-know-a-guy/jobs/" + encodeURIComponent(id) + (action === "complete" ? "/complete" : "/confirm");
           api(path, { method: "POST" })
             .then(function (result) {
               if (result.status >= 200 && result.status < 300) {
@@ -836,7 +836,7 @@
           show(views.signin);
         } else {
           show(views.loading);
-          api("/api/me")
+          api("/api/i-know-a-guy/me")
             .then(function (result) {
               if (result.status === 401) {
                 show(views.signin);

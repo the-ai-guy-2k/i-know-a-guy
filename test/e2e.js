@@ -81,7 +81,7 @@ async function main() {
     check('server starts and serves /', up, serverLog.slice(-500));
 
     console.log('— signup —');
-    const client = await req('POST', '/api/signup', null, {
+    const client = await req('POST', '/api/i-know-a-guy/signup', null, {
       firstName: 'Test', lastName: 'Client', email: 'e2e-client@test.local',
       phone: '9045550800', password: '1234', confirm: '1234', role: 'client',
     });
@@ -89,7 +89,7 @@ async function main() {
     const clientToken = client.json && client.json.token;
     check('client signup returns a token', typeof clientToken === 'string' && clientToken.length > 0);
 
-    const guy = await req('POST', '/api/signup', null, {
+    const guy = await req('POST', '/api/i-know-a-guy/signup', null, {
       firstName: 'Test', lastName: 'Guy', email: 'e2e-guy@test.local',
       phone: '9045550801', password: '1234', confirm: '1234', role: 'guy',
     });
@@ -97,7 +97,7 @@ async function main() {
     const guyToken = guy.json && guy.json.token;
     const guyId = guy.json && guy.json.user && guy.json.user.id;
 
-    const client2 = await req('POST', '/api/signup', null, {
+    const client2 = await req('POST', '/api/i-know-a-guy/signup', null, {
       firstName: 'Test', lastName: 'Client2', email: 'e2e-client2@test.local',
       phone: '9045550802', password: '1234', confirm: '1234', role: 'client',
     });
@@ -105,31 +105,31 @@ async function main() {
     const client2Token = client2.json && client2.json.token;
 
     console.log('— error cases: roles + cards —');
-    const guyPosts = await req('POST', '/api/jobs', guyToken, {
+    const guyPosts = await req('POST', '/api/i-know-a-guy/jobs', guyToken, {
       car: '2021 Honda Accord', service: 'Full Detail', location: '3403 Peach Dr', when: '2026-12-05T10:30',
     });
     check('guy posting a job → 403', guyPosts.status === 403, `got ${guyPosts.status}`);
 
-    const badLuhn = await req('POST', '/api/payments/methods', clientToken, {
+    const badLuhn = await req('POST', '/api/i-know-a-guy/payments/methods', clientToken, {
       number: '4242424242424241', expiry: '12/28', cvc: '123', name: 'Test Client',
     });
     check('bad-Luhn card → 400', badLuhn.status === 400, `got ${badLuhn.status}`);
 
-    const decline = await req('POST', '/api/payments/methods', clientToken, {
+    const decline = await req('POST', '/api/i-know-a-guy/payments/methods', clientToken, {
       number: '4000000000000002', expiry: '12/28', cvc: '123', name: 'Test Client',
     });
     check('test-decline card → 402 card_declined', decline.status === 402 && decline.json && decline.json.code === 'card_declined',
       `got ${decline.status} ${JSON.stringify(decline.json)}`);
 
     console.log('— payment method + jobs —');
-    const card = await req('POST', '/api/payments/methods', clientToken, {
+    const card = await req('POST', '/api/i-know-a-guy/payments/methods', clientToken, {
       number: '4242 4242 4242 4242', expiry: '12/28', cvc: '123', name: 'Test Client',
     });
     check('valid test card → 201, tokenized', card.status === 201 && card.json && card.json.method
       && String(card.json.method.id).startsWith('pm_test_') && card.json.method.last4 === '4242',
       `got ${card.status} ${JSON.stringify(card.json)}`);
 
-    const job1 = await req('POST', '/api/jobs', clientToken, {
+    const job1 = await req('POST', '/api/i-know-a-guy/jobs', clientToken, {
       car: '2021 Honda Accord', service: 'Full Detail', location: '3403 Peach Dr',
       when: '2026-12-05T10:30', notes: 'Dog hair in the back seat.',
     });
@@ -138,7 +138,7 @@ async function main() {
       `got ${job1.status} ${JSON.stringify(job1.json)}`);
     const jobId = job1.json && job1.json.job && job1.json.job.id;
 
-    const job2 = await req('POST', '/api/jobs', client2Token, {
+    const job2 = await req('POST', '/api/i-know-a-guy/jobs', client2Token, {
       car: '2018 Toyota Camry', service: 'Interior Detail', location: '500 Riverside Ave',
       when: '2026-12-07T14:00',
     });
@@ -147,18 +147,18 @@ async function main() {
     const job2Id = job2.json && job2.json.job && job2.json.job.id;
 
     console.log('— browse + pickup (hold) —');
-    const open = await req('GET', '/api/jobs/open', guyToken);
+    const open = await req('GET', '/api/i-know-a-guy/jobs/open', guyToken);
     check('guy lists open jobs → 2 jobs', open.status === 200 && open.json && open.json.jobs
       && open.json.jobs.length === 2, `got ${open.status} ${JSON.stringify(open.json)}`);
 
-    const pickupNoMethod = await req('POST', `/api/jobs/${job2Id}/pickup`, guyToken);
+    const pickupNoMethod = await req('POST', `/api/i-know-a-guy/jobs/${job2Id}/pickup`, guyToken);
     check('pickup without a payment method → 402', pickupNoMethod.status === 402,
       `got ${pickupNoMethod.status}`);
-    const openAfter402 = await req('GET', '/api/jobs/open', guyToken);
+    const openAfter402 = await req('GET', '/api/i-know-a-guy/jobs/open', guyToken);
     check('job stays open after 402 pickup', openAfter402.json && openAfter402.json.jobs
       .some((j) => j.id === job2Id && j.status === 'open'));
 
-    const pickup = await req('POST', `/api/jobs/${jobId}/pickup`, guyToken);
+    const pickup = await req('POST', `/api/i-know-a-guy/jobs/${jobId}/pickup`, guyToken);
     check('guy picks up job → 200 accepted', pickup.status === 200 && pickup.json && pickup.json.job
       && pickup.json.job.status === 'accepted', `got ${pickup.status} ${JSON.stringify(pickup.json)}`);
     check('hold created at accept: amount 149, status held', pickup.json && pickup.json.payment
@@ -166,11 +166,11 @@ async function main() {
       `got ${JSON.stringify(pickup.json && pickup.json.payment)}`);
 
     console.log('— complete + confirm (release) —');
-    const done = await req('POST', `/api/jobs/${jobId}/complete`, guyToken);
+    const done = await req('POST', `/api/i-know-a-guy/jobs/${jobId}/complete`, guyToken);
     check('guy marks done → 200 completed', done.status === 200 && done.json && done.json.job
       && done.json.job.status === 'completed', `got ${done.status}`);
 
-    const confirmed = await req('POST', `/api/jobs/${jobId}/confirm`, clientToken);
+    const confirmed = await req('POST', `/api/i-know-a-guy/jobs/${jobId}/confirm`, clientToken);
     check('client confirms → 200 confirmed', confirmed.status === 200 && confirmed.json && confirmed.json.job
       && confirmed.json.job.status === 'confirmed', `got ${confirmed.status}`);
     check('hold released at confirm', confirmed.json && confirmed.json.payment
@@ -178,18 +178,18 @@ async function main() {
       `got ${JSON.stringify(confirmed.json && confirmed.json.payment)}`);
 
     console.log('— rating + worker average + admin —');
-    const rating = await req('POST', `/api/jobs/${jobId}/rating`, clientToken, {
+    const rating = await req('POST', `/api/i-know-a-guy/jobs/${jobId}/rating`, clientToken, {
       stars: 5, comment: 'Great detail, car looks brand new.',
     });
     check('client rates confirmed job → 201, 5 stars', rating.status === 201 && rating.json && rating.json.rating
       && rating.json.rating.stars === 5, `got ${rating.status} ${JSON.stringify(rating.json)}`);
 
-    const workerRatings = await req('GET', `/api/ratings/worker/${guyId}`, clientToken);
+    const workerRatings = await req('GET', `/api/i-know-a-guy/ratings/worker/${guyId}`, clientToken);
     check('worker average is 5 across 1 rating', workerRatings.status === 200 && workerRatings.json
       && workerRatings.json.average === 5 && workerRatings.json.count === 1,
       `got ${workerRatings.status} ${JSON.stringify(workerRatings.json)}`);
 
-    const overview = await req('GET', '/api/admin/overview', clientToken);
+    const overview = await req('GET', '/api/i-know-a-guy/admin/overview', clientToken);
     const o = overview.json || {};
     check('admin overview: 3 users (2 clients, 1 guy)', overview.status === 200 && o.users
       && o.users.total === 3 && o.users.clients === 2 && o.users.guys === 1,
