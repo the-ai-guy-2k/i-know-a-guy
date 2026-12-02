@@ -1,6 +1,6 @@
 # ACI-006 Response — Simulated payment (hold + release)
 
-Branch: `aci-006-payment-sim` (commits to be listed after push).
+Branch: `aci-006-payment-sim` (commit `da81ebb`).
 PR: https://github.com/the-ai-guy-2k/i-know-a-guy/pull/5 (to main, NOT merged).
 
 ## What was built
