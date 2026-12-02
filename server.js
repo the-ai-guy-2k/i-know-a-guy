@@ -1,4 +1,4 @@
-// I Know A Guy — server (ACI-004: worker browses + picks up).
+// I Know A Guy — server (ACI-005: complete + client confirm).
 // Express + static public/ folder + auth endpoints. No real auth:
 // test accounts only, per the GVCA. Real password integrity is a
 // production item, not part of this test build.
@@ -227,6 +227,56 @@ app.post('/api/jobs/:id/pickup', requireAuth, (req, res) => {
   job.status = 'accepted';
   job.workerId = req.user.id;
   job.acceptedAt = new Date().toISOString();
+  store.save(db);
+  return res.json({ job });
+});
+
+// ---------- complete + confirm (ACI-005) ----------
+
+// POST /api/jobs/:id/complete — signed-in Guy only. An accepted job becomes
+// "completed", with a completedAt timestamp. Check order: status first, then
+// worker — an open job has no workerId, so completing it must be a 409
+// (not accepted yet), not a 403.
+app.post('/api/jobs/:id/complete', requireAuth, (req, res) => {
+  if (req.user.role !== 'guy') {
+    return res.status(403).json({ error: 'Only guys can mark jobs done.' });
+  }
+  const db = store.load();
+  const job = db.jobs.find((j) => j.id === req.params.id);
+  if (!job) {
+    return res.status(404).json({ error: 'Job not found.' });
+  }
+  if (job.status !== 'accepted') {
+    return res.status(409).json({ error: 'That job is not accepted yet.' });
+  }
+  if (job.workerId !== req.user.id) {
+    return res.status(403).json({ error: 'Only the guy who picked up this job can mark it done.' });
+  }
+  job.status = 'completed';
+  job.completedAt = new Date().toISOString();
+  store.save(db);
+  return res.json({ job });
+});
+
+// POST /api/jobs/:id/confirm — signed-in Client only. A completed job becomes
+// "confirmed", with a confirmedAt timestamp.
+app.post('/api/jobs/:id/confirm', requireAuth, (req, res) => {
+  if (req.user.role !== 'client') {
+    return res.status(403).json({ error: 'Only clients can confirm jobs.' });
+  }
+  const db = store.load();
+  const job = db.jobs.find((j) => j.id === req.params.id);
+  if (!job) {
+    return res.status(404).json({ error: 'Job not found.' });
+  }
+  if (job.clientId !== req.user.id) {
+    return res.status(403).json({ error: 'That job is not yours.' });
+  }
+  if (job.status !== 'completed') {
+    return res.status(409).json({ error: 'That job is not completed yet.' });
+  }
+  job.status = 'confirmed';
+  job.confirmedAt = new Date().toISOString();
   store.save(db);
   return res.json({ job });
 });
