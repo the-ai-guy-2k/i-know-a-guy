@@ -20,8 +20,12 @@ Live URL: https://taigtsp.duckdns.org/i-know-a-guy/
   blocks added in BOTH the :80 and :443 servers, same proxy headers as the
   other apps:
   - `location = /i-know-a-guy { return 301 /i-know-a-guy/; }`
-  - `location /i-know-a-guy/ { proxy_pass http://127.0.0.1:3006; ... }`
+  - `location /i-know-a-guy/ { proxy_pass http://127.0.0.1:3006/; ... }`
+    (trailing slash on proxy_pass strips the `/i-know-a-guy/` prefix —
+    the app serves static files at root, so without it every page 404s;
+    found and fixed during the ACI-009 deploy)
   - `location /api/i-know-a-guy/ { proxy_pass http://127.0.0.1:3006; ... }`
+    (NO trailing slash — the app's API routes carry the prefix)
 - **Subpath:** the app is served under `/i-know-a-guy/`, so all API routes
   are prefixed `/api/i-know-a-guy` (server.js) and all page links are
   relative (no leading slash). `npm test` (34 checks) covers the prefixed
