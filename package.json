@@ -1,0 +1,1 @@
+{"dependencies":{"express":"^4.19.2"},"description":"I Know A Guy — mobile car detailing, one lane. Same engine as Giggit (US version). Built with the QEN/ACI method.","license":"MIT","main":"server.js","name":"i-know-a-guy","scripts":{"start":"node server.js"},"version":"0.1.0"}
