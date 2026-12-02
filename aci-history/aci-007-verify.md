@@ -114,3 +114,12 @@ by grep: `public/admin.html` references `/api/admin/overview`, reads
 `ikag_token`, contains "Sign in needed"; `public/my-jobs.html` references
 `/api/ratings/worker/`, builds `/api/jobs/<id>/rating` from the job id,
 and contains "Rate this job", "Submit rating", "You rated this job".
+
+## QEN verification (Dec 2, 2026 — independent re-test on branch aci-007-ratings-admin)
+
+- PR #6 confirmed OPEN before merge: head `aci-007-ratings-admin`, 8 files as listed.
+- QEN re-ran the flows live on port 3000: GET /admin.html 200, Admin link on /; card 201; 3 jobs posted 201; pickups + completes 200; confirms 200; rate j-0001 → 201 r-0001 5 stars with comment; rate j-0002 → 201 r-0002 4 stars; second rating → 409; rate before confirm → 409; non-owner → 403; stars 0/6/4.5/missing → 400; Guy rating → 403; no token → 401; missing job → 404; worker ratings count 2 average 4.5 stars 5,4; unknown worker → 404; admin overview users 3 (2 clients, 1 guy), jobs 3 (completed 1, confirmed 2), payments 3 (held 1, released 2, totalReleasedAmount 228), ratings 2 average 4.5; overview no token → 401; db.json matched exactly (ratings r-0001:5, r-0002:4; pay-0001:released:149, pay-0002:released:79, pay-0003:held:99). Results match the AIW's record exactly.
+- Server stopped after test; port 3000 free; db.json reset; back on main, tree clean.
+- PR #6 merged by QEN (`b6aab77`), branch deleted.
+- **VERDICT: ACI-007 VERIFIED.** Next: ACI-008 (final).
+- Flag note (plain, per standing instruction): the AIW's final exec in this ACI (git push of the response commit + `gh pr view 6`) returned a system notice that the result had failed an execution-risk check. The commands had already completed successfully before the notice (push 7638973..074889d, PR #6 confirmed OPEN). No further git actions were taken after the notice. Work proceeded under Tee's standing approval for this repo. No action needed.
