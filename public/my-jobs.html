@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>I Know A Guy — My Jobs</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --navy: #182941;
+        --navy-deep: #101c2e;
+        --gold: #cda140;
+        --gold-dark: #b08a2e;
+        --gold-ink: #7a5c14;
+        --bg: #f4f5f7;
+        --surface: #ffffff;
+        --ink: #16222f;
+        --muted: #5d6b7a;
+        --line: #e3e7ec;
+        --chip-bg: #fbf3dd;
+        --green-bg: #e3f4e8;
+        --green-ink: #1c6b38;
+        --amber-bg: #fdf0d5;
+        --amber-ink: #8a5c07;
+        --blue-bg: #e1ecfb;
+        --blue-ink: #1d4f9c;
+        --error-bg: #fdecec;
+        --error-ink: #8f1d1d;
+        --error-line: #f3c2c2;
+        --shadow: 0 2px 10px rgba(24, 41, 65, 0.07), 0 10px 28px rgba(24, 41, 65, 0.06);
+        --shadow-sm: 0 1px 4px rgba(24, 41, 65, 0.08);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d141f;
+          --surface: #17222f;
+          --ink: #eef2f6;
+          --muted: #9fb0c0;
+          --line: #263445;
+          --chip-bg: #2c2513;
+          --gold-ink: #e3c26a;
+          --green-bg: #14301f;
+          --green-ink: #7fd79c;
+          --amber-bg: #33260c;
+          --amber-ink: #f0c35c;
+          --blue-bg: #16283f;
+          --blue-ink: #8db8f5;
+          --error-bg: #3a1717;
+          --error-ink: #f3a3a3;
+          --error-line: #5c2626;
+          --shadow: 0 2px 10px rgba(0, 0, 0, 0.35), 0 10px 28px rgba(0, 0, 0, 0.3);
+          --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.4);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        font-family: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        line-height: 1.5;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* ---------- Header ---------- */
+      .site-header {
+        background: linear-gradient(180deg, var(--navy) 0%, var(--navy-deep) 100%);
+        color: #fff;
+      }
+      .header-inner {
+        max-width: 680px;
+        margin: 0 auto;
+        padding: 18px 20px 20px;
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+      .car-mark {
+        flex: none;
+        width: 46px; height: 46px;
+        border-radius: 12px;
+        background: rgba(205, 161, 64, 0.16);
+        border: 1px solid rgba(205, 161, 64, 0.45);
+        display: grid; place-items: center;
+        color: var(--gold);
+      }
+      .brand h1 {
+        margin: 0;
+        font-size: 1.35rem;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+        line-height: 1.15;
+        white-space: nowrap;
+      }
+      .brand h1 .gold { color: var(--gold); }
+      .brand .tagline {
+        margin: 2px 0 0;
+        font-size: 0.85rem;
+        color: rgba(255, 255, 255, 0.72);
+      }
+      .home-link {
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        min-height: 40px;
+        padding: 8px 14px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        color: #fff;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.9rem;
+      }
+      .home-link:hover { border-color: var(--gold); color: var(--gold); }
+
+      /* ---------- Layout ---------- */
+      main {
+        flex: 1;
+        width: 100%;
+        max-width: 680px;
+        margin: 0 auto;
+        padding: 24px 20px 40px;
+      }
+      .page-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+      .page-head h2 {
+        margin: 0;
+        font-size: 1.5rem;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+      }
+      .page-head .sub {
+        margin: 2px 0 0;
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+
+      /* ---------- Buttons ---------- */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 52px;
+        padding: 12px 22px;
+        border: none;
+        border-radius: 12px;
+        font-family: inherit;
+        font-size: 1rem;
+        font-weight: 700;
+        cursor: pointer;
+        text-decoration: none;
+        transition: background 0.15s ease, transform 0.05s ease;
+      }
+      .btn:active { transform: translateY(1px); }
+      .btn-gold { background: var(--gold); color: #182941; box-shadow: var(--shadow-sm); }
+      .btn-gold:hover { background: var(--gold-dark); color: #fff; }
+      .btn-gold:disabled { opacity: 0.6; cursor: wait; }
+      .btn-ghost {
+        background: var(--surface);
+        color: var(--ink);
+        border: 1px solid var(--line);
+        box-shadow: var(--shadow-sm);
+      }
+      .btn-ghost:hover { border-color: var(--gold); }
+      .btn-refresh { min-height: 44px; padding: 8px 16px; font-size: 0.92rem; }
+      .btn-block { width: 100%; }
+
+      /* ---------- Cards ---------- */
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        box-shadow: var(--shadow);
+        padding: 22px;
+      }
+      .center-card { text-align: center; padding: 36px 26px; margin-top: 24px; }
+      .center-card h2 { margin: 14px 0 8px; font-size: 1.35rem; font-weight: 800; }
+      .center-card p { margin: 0 auto 22px; color: var(--muted); max-width: 38ch; }
+      .center-card .btn { min-width: 200px; }
+      .lock-badge, .empty-badge {
+        width: 58px; height: 58px;
+        margin: 0 auto;
+        border-radius: 50%;
+        background: var(--chip-bg);
+        color: var(--gold);
+        display: grid; place-items: center;
+      }
+
+      /* ---------- Job cards ---------- */
+      .jobs { display: flex; flex-direction: column; gap: 14px; }
+      .job-card { padding: 20px 22px; }
+      .job-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .job-car {
+        margin: 0;
+        font-size: 1.3rem;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+        line-height: 1.2;
+        overflow-wrap: anywhere;
+      }
+      .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 11px;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+        white-space: nowrap;
+      }
+      .chip-service { background: var(--chip-bg); color: var(--gold-ink); }
+      .chip-green { background: var(--green-bg); color: var(--green-ink); }
+      .chip-amber { background: var(--amber-bg); color: var(--amber-ink); }
+      .chip-blue { background: var(--blue-bg); color: var(--blue-ink); }
+      .job-meta { margin-top: 14px; display: flex; flex-direction: column; gap: 7px; }
+      .meta-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+        font-size: 0.95rem;
+        color: var(--ink);
+      }
+      .meta-row svg { flex: none; margin-top: 2px; color: var(--muted); }
+      .meta-row .label { color: var(--muted); font-weight: 600; flex: none; }
+      .job-notes {
+        margin-top: 12px;
+        padding: 12px 14px;
+        border-radius: 10px;
+        background: var(--bg);
+        font-size: 0.92rem;
+        overflow-wrap: anywhere;
+      }
+      .job-notes .label { display: block; font-weight: 700; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 3px; }
+      .job-ref {
+        margin-top: 14px;
+        font-size: 0.8rem;
+        color: var(--muted);
+        overflow-wrap: anywhere;
+      }
+      .job-ref code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.78rem; }
+      .job-action { margin-top: 16px; }
+
+      /* ---------- Confirmation ---------- */
+      .check-circle {
+        width: 72px; height: 72px;
+        margin: 0 auto;
+        border-radius: 50%;
+        background: var(--gold);
+        color: #182941;
+        display: grid; place-items: center;
+        box-shadow: var(--shadow);
+      }
+      .confirm-details {
+        text-align: left;
+        margin: 4px 0 22px;
+        padding: 16px 18px;
+        border-radius: 12px;
+        background: var(--bg);
+      }
+      .confirm-details .car { font-size: 1.1rem; font-weight: 800; margin: 0 0 8px; }
+      .confirm-details .meta-row { font-size: 0.92rem; }
+
+      /* ---------- Error / loading ---------- */
+      .error-box {
+        display: none;
+        margin-bottom: 16px;
+        padding: 14px 16px;
+        border-radius: 12px;
+        background: var(--error-bg);
+        border: 1px solid var(--error-line);
+        color: var(--error-ink);
+        font-weight: 600;
+        font-size: 0.95rem;
+        overflow-wrap: anywhere;
+      }
+      .error-box.show { display: block; }
+      .loading { text-align: center; padding: 56px 0; color: var(--muted); }
+      .spinner {
+        width: 42px; height: 42px;
+        margin: 0 auto 14px;
+        border-radius: 50%;
+        border: 4px solid var(--line);
+        border-top-color: var(--gold);
+        animation: spin 0.8s linear infinite;
+      }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      @media (prefers-reduced-motion: reduce) {
+        .spinner { animation-duration: 2.4s; }
+        .btn { transition: none; }
+      }
+
+      .hidden { display: none !important; }
+
+      /* ---------- Footer ---------- */
+      footer {
+        border-top: 1px solid var(--line);
+        padding: 20px;
+        text-align: center;
+      }
+      footer a {
+        color: var(--muted);
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.9rem;
+        display: inline-flex;
+        align-items: center;
+        min-height: 36px;
+        padding: 4px 8px;
+      }
+      footer a:hover { color: var(--gold-dark); }
+
+      @media (max-width: 420px) {
+        .brand h1 { font-size: 1.18rem; white-space: normal; }
+        .car-mark { width: 40px; height: 40px; }
+        .job-card, .card { padding: 18px; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <div class="brand">
+          <div class="car-mark" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>
+          </div>
+          <div>
+            <h1>I Know A <span class="gold">Guy</span></h1>
+            <p class="tagline">Car detailing, booked in minutes</p>
+          </div>
+        </div>
+        <a class="home-link" href="/">Home</a>
+      </div>
+    </header>
+
+    <main>
+      <!-- Loading -->
+      <div id="view-loading" class="loading">
+        <div class="spinner" role="status" aria-label="Loading"></div>
+        <p>Loading your jobs…</p>
+      </div>
+
+      <!-- Sign-in gate -->
+      <section id="view-signin" class="card center-card hidden">
+        <div class="lock-badge" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <h2>Sign in needed</h2>
+        <p>You need to sign in to see your jobs. Sign in or create an account to track your detailing jobs here.</p>
+        <a class="btn btn-gold" href="/signup.html">Sign in</a>
+      </section>
+
+      <!-- Job list -->
+      <section id="view-list" class="hidden">
+        <div class="page-head">
+          <div>
+            <h2>My Jobs</h2>
+            <p class="sub" id="list-sub"></p>
+          </div>
+          <button type="button" class="btn btn-ghost btn-refresh" id="btn-refresh">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+            Refresh
+          </button>
+        </div>
+
+        <div id="error-box" class="error-box" role="alert"></div>
+
+        <div id="jobs-loading" class="loading hidden">
+          <div class="spinner" role="status" aria-label="Loading jobs"></div>
+          <p>Loading your jobs…</p>
+        </div>
+
+        <div id="jobs" class="jobs"></div>
+
+        <!-- Empty state: Guy -->
+        <div id="empty-guy" class="card center-card hidden">
+          <div class="empty-badge" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          </div>
+          <h2>No jobs to finish</h2>
+          <p>You have no accepted jobs right now. When you pick up a job, it will show up here.</p>
+        </div>
+
+        <!-- Empty state: Client -->
+        <div id="empty-client" class="card center-card hidden">
+          <div class="empty-badge" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>
+          </div>
+          <h2>No jobs yet</h2>
+          <p>You haven't posted a detailing job yet. Post one and a Guy near you can pick it up.</p>
+          <a class="btn btn-gold" href="/post-job.html">Post a job</a>
+        </div>
+      </section>
+
+      <!-- Confirmation -->
+      <section id="view-done" class="card center-card hidden">
+        <div class="check-circle" aria-hidden="true">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        </div>
+        <h2 id="done-heading">Job marked done</h2>
+        <p id="done-text"></p>
+        <div class="confirm-details" id="done-details"></div>
+        <button type="button" class="btn btn-gold" id="btn-back">Back to my jobs</button>
+      </section>
+    </main>
+
+    <footer>
+      <a href="/">I Know A Guy — home</a>
+    </footer>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var token = null;
+        try {
+          token = window.localStorage.getItem("ikag_token") || window.sessionStorage.getItem("ikag_token");
+        } catch (e) {
+          token = null;
+        }
+
+        var role = null;
+
+        var views = {
+          loading: document.getElementById("view-loading"),
+          signin: document.getElementById("view-signin"),
+          list: document.getElementById("view-list"),
+          done: document.getElementById("view-done")
+        };
+        var jobsEl = document.getElementById("jobs");
+        var jobsLoadingEl = document.getElementById("jobs-loading");
+        var errorBox = document.getElementById("error-box");
+        var listSub = document.getElementById("list-sub");
+        var emptyGuy = document.getElementById("empty-guy");
+        var emptyClient = document.getElementById("empty-client");
+
+        function esc(value) {
+          return String(value == null ? "" : value)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+        }
+
+        function show(view) {
+          Object.keys(views).forEach(function (key) {
+            views[key].classList.toggle("hidden", views[key] !== view);
+          });
+        }
+
+        function showError(message) {
+          errorBox.textContent = message || "Something went wrong. Please try again.";
+          errorBox.classList.add("show");
+        }
+        function hideError() {
+          errorBox.textContent = "";
+          errorBox.classList.remove("show");
+        }
+
+        function formatWhen(iso) {
+          if (!iso) return "";
+          var d = new Date(iso);
+          if (isNaN(d.getTime())) return String(iso);
+          return d.toLocaleString("en-US", {
+            weekday: "short",
+            month: "short",
+            day: "numeric",
+            year: "numeric",
+            hour: "numeric",
+            minute: "2-digit"
+          });
+        }
+
+        function api(path, options) {
+          var opts = options || {};
+          opts.headers = Object.assign({}, opts.headers || {}, {
+            "Authorization": "Bearer " + token
+          });
+          return fetch(path, opts).then(function (res) {
+            return res.json().catch(function () { return {}; }).then(function (body) {
+              return { status: res.status, body: body };
+            });
+          });
+        }
+
+        var ICON_PIN = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>';
+        var ICON_CLOCK = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
+        var ICON_CHECK_SM = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+
+        function statusChip(status) {
+          var s = String(status || "").toLowerCase();
+          if (s === "open") return '<span class="chip chip-green">Open</span>';
+          if (s === "accepted") return '<span class="chip chip-amber">Accepted</span>';
+          if (s === "completed") return '<span class="chip chip-blue">Completed</span>';
+          if (s === "confirmed") return '<span class="chip chip-green">' + ICON_CHECK_SM + "Confirmed</span>";
+          return '<span class="chip chip-amber">' + esc(status) + "</span>";
+        }
+
+        function jobCard(job, isGuy) {
+          var html = '<article class="card job-card">';
+          html += '<div class="job-top"><h3 class="job-car">' + esc(job.car) + "</h3></div>";
+          html += '<div class="chips">';
+          if (job.service) html += '<span class="chip chip-service">' + esc(job.service) + "</span>";
+          html += isGuy
+            ? '<span class="chip chip-amber">Accepted</span>'
+            : statusChip(job.status);
+          html += "</div>";
+          html += '<div class="job-meta">';
+          if (job.location) {
+            html += '<div class="meta-row">' + ICON_PIN + "<span>" + esc(job.location) + "</span></div>";
+          }
+          if (job.when) {
+            html += '<div class="meta-row">' + ICON_CLOCK + "<span>" + esc(formatWhen(job.when)) + "</span></div>";
+          }
+          html += "</div>";
+          if (job.notes) {
+            html += '<div class="job-notes"><span class="label">Notes</span>' + esc(job.notes) + "</div>";
+          }
+          if (job.id != null && job.id !== "") {
+            html += '<p class="job-ref">Job ref: <code>' + esc(job.id) + "</code></p>";
+          }
+          if (isGuy) {
+            html += '<div class="job-action"><button type="button" class="btn btn-gold btn-block" data-action="complete" data-id="' + esc(job.id) + '">Mark Done</button></div>';
+          } else if (String(job.status || "").toLowerCase() === "completed") {
+            html += '<div class="job-action"><button type="button" class="btn btn-gold btn-block" data-action="confirm" data-id="' + esc(job.id) + '">Confirm</button></div>';
+          }
+          html += "</article>";
+          return html;
+        }
+
+        function detailRows(job) {
+          var html = "";
+          if (job.service) {
+            html += '<div class="meta-row"><span class="label">Service</span><span>' + esc(job.service) + "</span></div>";
+          }
+          if (job.location) {
+            html += '<div class="meta-row">' + ICON_PIN + "<span>" + esc(job.location) + "</span></div>";
+          }
+          if (job.when) {
+            html += '<div class="meta-row">' + ICON_CLOCK + "<span>" + esc(formatWhen(job.when)) + "</span></div>";
+          }
+          return html;
+        }
+
+        function showConfirmation(kind, job) {
+          var heading = document.getElementById("done-heading");
+          var text = document.getElementById("done-text");
+          var details = document.getElementById("done-details");
+          if (kind === "complete") {
+            heading.textContent = "Job marked done";
+            text.textContent = "Nice work — this job is marked done. The client will confirm it to close it out.";
+          } else {
+            heading.textContent = "Job confirmed";
+            text.textContent = "Thanks for confirming — this job is complete.";
+          }
+          details.innerHTML =
+            '<p class="car">' + esc(job.car) + "</p>" + detailRows(job);
+          show(views.done);
+          window.scrollTo(0, 0);
+        }
+
+        function loadJobs() {
+          hideError();
+          emptyGuy.classList.add("hidden");
+          emptyClient.classList.add("hidden");
+          jobsEl.innerHTML = "";
+          jobsLoadingEl.classList.remove("hidden");
+
+          var path = role === "guy" ? "/api/jobs/accepted" : "/api/jobs/mine";
+          api(path)
+            .then(function (result) {
+              jobsLoadingEl.classList.add("hidden");
+              if (result.status === 401) {
+                show(views.signin);
+                return;
+              }
+              if (result.status < 200 || result.status >= 300) {
+                showError((result.body && result.body.error) || "Could not load your jobs. Please try again.");
+                return;
+              }
+              var jobs = Array.isArray(result.body)
+                ? result.body
+                : (result.body.jobs || []);
+              renderJobs(jobs);
+            })
+            .catch(function () {
+              jobsLoadingEl.classList.add("hidden");
+              showError("Could not load your jobs. Check your connection and try again.");
+            });
+        }
+
+        function renderJobs(jobs) {
+          var isGuy = role === "guy";
+          listSub.textContent = isGuy
+            ? "Jobs you've accepted and still need to finish."
+            : "Jobs you've posted for detailing.";
+          if (!jobs.length) {
+            jobsEl.innerHTML = "";
+            (isGuy ? emptyGuy : emptyClient).classList.remove("hidden");
+            return;
+          }
+          jobsEl.innerHTML = jobs.map(function (job) { return jobCard(job, isGuy); }).join("");
+        }
+
+        function postAction(action, id, button) {
+          hideError();
+          var original = button.textContent;
+          button.disabled = true;
+          button.textContent = action === "complete" ? "Marking done…" : "Confirming…";
+          var path = "/api/jobs/" + encodeURIComponent(id) + (action === "complete" ? "/complete" : "/confirm");
+          api(path, { method: "POST" })
+            .then(function (result) {
+              if (result.status >= 200 && result.status < 300) {
+                var job = result.body && result.body.job ? result.body.job : result.body;
+                if (!job || !job.car) {
+                  // Fall back to the card's data if the API returns a bare ack.
+                  job = lastJobsById[id] || { id: id };
+                }
+                showConfirmation(action, job);
+              } else {
+                button.disabled = false;
+                button.textContent = original;
+                showError((result.body && result.body.error) || "That didn't go through. Please try again.");
+                errorBox.scrollIntoView({ behavior: "smooth", block: "center" });
+              }
+            })
+            .catch(function () {
+              button.disabled = false;
+              button.textContent = original;
+              showError("That didn't go through. Check your connection and try again.");
+            });
+        }
+
+        var lastJobsById = {};
+        var renderJobsOrig = renderJobs;
+        renderJobs = function (jobs) {
+          lastJobsById = {};
+          jobs.forEach(function (job) {
+            if (job && job.id != null) lastJobsById[job.id] = job;
+          });
+          renderJobsOrig(jobs);
+        };
+
+        jobsEl.addEventListener("click", function (event) {
+          var button = event.target.closest("button[data-action]");
+          if (!button || button.disabled) return;
+          postAction(button.getAttribute("data-action"), button.getAttribute("data-id"), button);
+        });
+
+        document.getElementById("btn-refresh").addEventListener("click", loadJobs);
+        document.getElementById("btn-back").addEventListener("click", function () {
+          show(views.list);
+          loadJobs();
+        });
+
+        // ---- Session gate ----
+        if (!token) {
+          show(views.signin);
+        } else {
+          show(views.loading);
+          api("/api/me")
+            .then(function (result) {
+              if (result.status === 401) {
+                show(views.signin);
+                return;
+              }
+              if (result.status < 200 || result.status >= 300) {
+                show(views.list);
+                showError((result.body && result.body.error) || "Could not load your account. Please try again.");
+                return;
+              }
+              var user = result.body.user || result.body;
+              role = user && user.role;
+              if (role !== "guy" && role !== "client") {
+                show(views.list);
+                showError("Your account doesn't have a role yet, so there are no jobs to show.");
+                return;
+              }
+              show(views.list);
+              loadJobs();
+            })
+            .catch(function () {
+              show(views.list);
+              showError("Could not reach the server. Check your connection and try again.");
+            });
+        }
+      })();
+    </script>
+  </body>
+</html>
