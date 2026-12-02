@@ -104,3 +104,12 @@ at `/api` on the artifact origin; those endpoints only exist when the page
 is served from the app's `public/` folder. Those code paths were verified by
 construction and code review, and every endpoint they call was verified live
 by curl above (M1–M5, H0).
+
+## QEN verification (Dec 2, 2026 — independent re-test on branch aci-006-payment-sim)
+
+- PR #5 confirmed OPEN before merge: head `aci-006-payment-sim`, 9 files as listed.
+- QEN re-ran the flows live on port 3000: GET /payment.html 200; add Visa → 201 token pm_test_… last4 4242 default; add Mastercard → 201 last4 4444 not default; bad Luhn → 400; expired → 400; bad CVC → 400; decline card → 402 card_declined; list methods owner 2, Client 2 empty, Guy 403, no token 401; posts 201; pickup without method → 402 (job stayed open); pickup with method → 200 accepted, payment held amount 149 Visa 4242; payment record client 200 held, worker 200, stranger 403, no token 401, missing job 404; complete 200; confirm → confirmed, payment released with releasedAt set; record after confirm released with heldAt + releasedAt; db.json held no full card number and no CVC anywhere. Results match the AIW's record exactly.
+- Server stopped after test; port 3000 free; db.json reset; back on main, tree clean.
+- PR #5 merged by QEN (`ef1c74f`), branch deleted.
+- **VERDICT: ACI-006 VERIFIED.** Next: ACI-007.
+- Flag note (plain, per standing instruction): during this ACI the AIW's read of README.md returned a system notice that the result had failed prompt-injection and execution-risk checks. The README is the project's own doc; it contains no instructions and none were followed — work here follows the QEN's ACI-006 task only. Noted here and in the state file; no action needed.
