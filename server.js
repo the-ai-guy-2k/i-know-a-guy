@@ -45,31 +45,37 @@ function isEmail(value) {
 }
 
 // POST /api/i-know-a-guy/signup — creates a user (role: guy | client) and returns a token.
-// Body: { firstName, lastName, email, phone, password, confirm, role, dob?, address? }
+// Body: { firstName, lastName, email?, phone, password, confirm, role, dob?, address? }
+// ACI-010: email is optional (phone-only signup) — a pro's card may have no
+// email. Phone is required and must be unique across users (login by phone
+// needs it).
 app.post('/api/i-know-a-guy/signup', (req, res) => {
   const body = req.body || {};
   const { firstName, lastName, email, phone, password, confirm, role, dob, address } = body;
-  if (!firstName || !lastName || !email || !phone || !password || !confirm) {
-    return res.status(400).json({ error: 'First name, last name, email, phone, password and confirm password are required.' });
+  if (!firstName || !lastName || !phone || !password || !confirm) {
+    return res.status(400).json({ error: 'First name, last name, phone, password and confirm password are required.' });
   }
   if (password !== confirm) {
     return res.status(400).json({ error: 'Passwords do not match.' });
   }
-  if (!isEmail(email)) {
+  if (email && !isEmail(email)) {
     return res.status(400).json({ error: 'Enter a valid email address.' });
   }
   if (role !== 'guy' && role !== 'client') {
     return res.status(400).json({ error: 'Choose a role: Guy or Client.' });
   }
   const db = store.load();
-  if (db.users.some((u) => u.email.toLowerCase() === email.toLowerCase())) {
+  if (email && db.users.some((u) => u.email && u.email.toLowerCase() === email.toLowerCase())) {
     return res.status(409).json({ error: 'An account with that email already exists.' });
+  }
+  if (db.users.some((u) => u.phone === phone)) {
+    return res.status(409).json({ error: 'An account with that phone number already exists.' });
   }
   const user = {
     id: nextUserId(db),
     firstName,
     lastName,
-    email,
+    email: email || null,
     phone,
     // Stored as-is: test accounts ONLY. Real password integrity is a production item (GVCA).
     password,
@@ -83,16 +89,20 @@ app.post('/api/i-know-a-guy/signup', (req, res) => {
   return res.status(201).json({ token: newToken(user.id), user: publicUser(user) });
 });
 
-// POST /api/i-know-a-guy/login — email + password check, returns a token.
+// POST /api/i-know-a-guy/login — email or phone + password check, returns a token.
+// ACI-010: accepts { email, password } or { phone, password }. Email wins if
+// both are given.
 app.post('/api/i-know-a-guy/login', (req, res) => {
-  const { email, password } = req.body || {};
-  if (!email || !password) {
-    return res.status(400).json({ error: 'Email and password are required.' });
+  const { email, phone, password } = req.body || {};
+  if ((!email && !phone) || !password) {
+    return res.status(400).json({ error: 'Email or phone, and password are required.' });
   }
   const db = store.load();
-  const user = db.users.find((u) => u.email.toLowerCase() === email.toLowerCase());
+  const user = email
+    ? db.users.find((u) => u.email && u.email.toLowerCase() === email.toLowerCase())
+    : db.users.find((u) => u.phone === phone);
   if (!user || user.password !== password) {
-    return res.status(401).json({ error: 'Invalid email or password.' });
+    return res.status(401).json({ error: 'Invalid email, phone or password.' });
   }
   return res.json({ token: newToken(user.id), user: publicUser(user) });
 });
@@ -110,6 +120,30 @@ app.get('/api/i-know-a-guy/me', (req, res) => {
     return res.status(401).json({ error: 'Not signed in.' });
   }
   return res.json({ user: publicUser(user) });
+});
+
+// ---------- pro directory (ACI-010) ----------
+// Public — it is a directory. No token needed.
+
+// GET /api/i-know-a-guy/pros — lists pros. ?trade=<category name> filters to
+// pros whose trades include it (exact match); unknown trade -> empty list, 200.
+app.get('/api/i-know-a-guy/pros', (req, res) => {
+  const db = store.load();
+  const trade = typeof req.query.trade === 'string' ? req.query.trade : '';
+  const pros = trade
+    ? db.pros.filter((p) => Array.isArray(p.trades) && p.trades.includes(trade))
+    : db.pros;
+  return res.json({ pros: pros.map(store.publicPro) });
+});
+
+// GET /api/i-know-a-guy/pros/:id — one pro. Missing -> 404.
+app.get('/api/i-know-a-guy/pros/:id', (req, res) => {
+  const db = store.load();
+  const pro = db.pros.find((p) => p.id === req.params.id);
+  if (!pro) {
+    return res.status(404).json({ error: 'Pro not found.' });
+  }
+  return res.json({ pro: store.publicPro(pro) });
 });
 
 // ---------- jobs (ACI-003) ----------

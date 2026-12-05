@@ -8,7 +8,7 @@ const crypto = require('crypto');
 const DB_PATH = path.join(__dirname, '..', '..', 'data', 'db.json');
 
 function emptyStore() {
-  return { users: [], jobs: [], payments: [], ratings: [], paymentMethods: [] };
+  return { users: [], jobs: [], payments: [], ratings: [], paymentMethods: [], pros: [] };
 }
 
 function load() {
@@ -21,6 +21,7 @@ function load() {
       payments: Array.isArray(data.payments) ? data.payments : [],
       ratings: Array.isArray(data.ratings) ? data.ratings : [],
       paymentMethods: Array.isArray(data.paymentMethods) ? data.paymentMethods : [],
+      pros: Array.isArray(data.pros) ? data.pros : [],
     };
   } catch (err) {
     if (err.code === 'ENOENT') return emptyStore();
@@ -33,6 +34,66 @@ function save(store) {
   return store;
 }
 
+// ---------- categories (ACI-010) ----------
+// Service taxonomy, category NAMES only. Built in order: (a) the existing
+// detailing services; (b) Abel Rodriquez's trades (first pro, seeded in
+// data/db.json); (c) Angi category names (names only — no Angi copy text,
+// descriptions, or branding). Duplicates of (a)/(b) are skipped — e.g. Angi's
+// "Fencing" is not added because Abel's trade is "Fences". A pro's trades must
+// match category names exactly, so trade filtering works.
+// TEST prices, Tim's pick (Dec 5, 2026). Tee can change them. Handyman rule:
+// $149 for remodel/install/build jobs, $99 for everything else. Every
+// category in CATEGORIES must have a price in SERVICE_PRICES.
+const CATEGORIES = [
+  // (a) detailing
+  { name: 'Interior Detail', lane: 'detailing' },
+  { name: 'Exterior Detail', lane: 'detailing' },
+  { name: 'Full Detail', lane: 'detailing' },
+  // (b) Abel's trades (handyman)
+  { name: 'A/C Repair & Installation', lane: 'handyman' },
+  { name: 'Remodeling', lane: 'handyman' },
+  { name: 'Plumbing', lane: 'handyman' },
+  { name: 'Electrical', lane: 'handyman' },
+  { name: 'Welding', lane: 'handyman' },
+  { name: 'Granite', lane: 'handyman' },
+  { name: 'Fences', lane: 'handyman' },
+  { name: 'Floors', lane: 'handyman' },
+  { name: 'Concrete', lane: 'handyman' },
+  { name: 'Pavers', lane: 'handyman' },
+  { name: 'Bathroom Remodeling', lane: 'handyman' },
+  { name: 'Kitchen Remodeling', lane: 'handyman' },
+  // (c) Angi category names (names only)
+  { name: 'Handyman', lane: 'handyman' },
+  { name: 'Landscaping', lane: 'handyman' },
+  { name: 'Roofing', lane: 'handyman' },
+  { name: 'Painting', lane: 'handyman' },
+  { name: 'Cleaning & Maid Services', lane: 'handyman' },
+  { name: 'HVAC', lane: 'handyman' },
+  { name: 'Windows', lane: 'handyman' },
+  { name: 'Tree Service', lane: 'handyman' },
+  { name: 'Air Conditioning Service & Repair', lane: 'handyman' },
+  { name: 'House Cleaning', lane: 'handyman' },
+  { name: 'Pest Control', lane: 'handyman' },
+  { name: 'Lawn Care', lane: 'handyman' },
+  { name: 'Interior Painting', lane: 'handyman' },
+  { name: 'Window Cleaning', lane: 'handyman' },
+  { name: 'Appliance Repair', lane: 'handyman' },
+  { name: 'Carpentry', lane: 'handyman' },
+  { name: 'Drywall', lane: 'handyman' },
+  { name: 'Concrete Driveways', lane: 'handyman' },
+  { name: 'Decks', lane: 'handyman' },
+  { name: 'Siding', lane: 'handyman' },
+  { name: 'Moving', lane: 'handyman' },
+  { name: 'Heating & Furnace Systems', lane: 'handyman' },
+  { name: 'Countertops', lane: 'handyman' },
+  { name: 'Cabinetry', lane: 'handyman' },
+  { name: 'Garage Doors', lane: 'handyman' },
+  { name: 'Gutters', lane: 'handyman' },
+  { name: 'Tile', lane: 'handyman' },
+  { name: 'Basement Finishing', lane: 'handyman' },
+  { name: 'Addition & Remodeling', lane: 'handyman' },
+];
+
 // ---------- simulated payments (ACI-006) ----------
 // Pretend money only. The sim acts like a real card processor: it validates
 // the card (Luhn, brand, expiry, CVC), declines the known test-decline card,
@@ -42,9 +103,53 @@ function save(store) {
 // TEST prices, Tim's pick (Dec 2, 2026). Tee can change them. The hold at
 // accept is the price of the job's service; the release at confirm captures it.
 const SERVICE_PRICES = {
+  // Detailing (ACI-006).
   'Interior Detail': 79,
   'Exterior Detail': 99,
   'Full Detail': 149,
+  // Handyman $149 — remodel/install/build jobs (ACI-010, Tim's pick).
+  'A/C Repair & Installation': 149,
+  'Remodeling': 149,
+  'Bathroom Remodeling': 149,
+  'Kitchen Remodeling': 149,
+  'Addition & Remodeling': 149,
+  'Basement Finishing': 149,
+  'Roofing': 149,
+  'Granite': 149,
+  'Countertops': 149,
+  'Cabinetry': 149,
+  'Decks': 149,
+  'Garage Doors': 149,
+  // Handyman $99 — repair/service/maintenance (ACI-010, Tim's pick).
+  'Plumbing': 99,
+  'Electrical': 99,
+  'Welding': 99,
+  'Fences': 99,
+  'Floors': 99,
+  'Concrete': 99,
+  'Pavers': 99,
+  'Handyman': 99,
+  'Landscaping': 99,
+  'Painting': 99,
+  'Cleaning & Maid Services': 99,
+  'HVAC': 99,
+  'Windows': 99,
+  'Tree Service': 99,
+  'Air Conditioning Service & Repair': 99,
+  'House Cleaning': 99,
+  'Pest Control': 99,
+  'Lawn Care': 99,
+  'Interior Painting': 99,
+  'Window Cleaning': 99,
+  'Appliance Repair': 99,
+  'Carpentry': 99,
+  'Drywall': 99,
+  'Concrete Driveways': 99,
+  'Siding': 99,
+  'Moving': 99,
+  'Heating & Furnace Systems': 99,
+  'Gutters': 99,
+  'Tile': 99,
 };
 const SERVICE_PRICE_CURRENCY = 'USD';
 
@@ -109,6 +214,20 @@ function nextRatingId(db) {
   return 'r-' + String(db.ratings.length + 1).padStart(4, '0');
 }
 
+// Public shape for a pro record. A pro has no email and no password — the
+// whole record is directory data (ACI-010).
+function publicPro(p) {
+  return {
+    id: p.id,
+    name: p.name,
+    phone: p.phone,
+    tagline: p.tagline || '',
+    trades: Array.isArray(p.trades) ? p.trades.slice() : [],
+    freeEstimates: !!p.freeEstimates,
+    createdAt: p.createdAt,
+  };
+}
+
 // Public shape for a rating record.
 function publicRating(r) {
   return {
@@ -155,6 +274,7 @@ module.exports = {
   emptyStore,
   load,
   save,
+  CATEGORIES,
   SERVICE_PRICES,
   SERVICE_PRICE_CURRENCY,
   DECLINE_CARD_NUMBER,
@@ -169,4 +289,5 @@ module.exports = {
   publicMethod,
   publicPayment,
   publicRating,
+  publicPro,
 };
