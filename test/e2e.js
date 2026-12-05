@@ -1,7 +1,8 @@
 // ACI-008 — end-to-end test for I Know A Guy.
 // Plain Node, no dependencies. Starts the real server on a test port against
-// a FRESH empty db, runs the full GVCA flow plus the main error cases, and
-// restores data/db.json afterwards. Exits 0 on pass, 1 on any failure.
+// a FRESH db (empty collections + the committed Abel seed pro, ACI-010), runs
+// the full GVCA flow plus the main error cases, and restores data/db.json
+// afterwards. Exits 0 on pass, 1 on any failure.
 //
 // Run: npm test
 'use strict';
@@ -14,7 +15,18 @@ const ROOT = path.join(__dirname, '..');
 const DB_PATH = path.join(ROOT, 'data', 'db.json');
 const PORT = 3456;
 const BASE = `http://127.0.0.1:${PORT}`;
-const EMPTY_SCHEMA = '{"jobs":[],"payments":[],"ratings":[],"users":[]}\n';
+// ACI-010: the fresh store carries the committed Abel seed pro (the seed is
+// committed data, not test data), and nothing else.
+const ABEL_SEED = {
+  id: 'p-0001',
+  name: 'Abel Rodriquez',
+  phone: '(904) 525-0954',
+  tagline: 'All yuo Need in Quality and Service Guaranteed',
+  trades: ['A/C Repair & Installation', 'Remodeling', 'Plumbing', 'Electrical', 'Welding', 'Granite', 'Fences', 'Floors', 'Concrete', 'Pavers', 'Bathroom Remodeling', 'Kitchen Remodeling'],
+  freeEstimates: true,
+  createdAt: '2026-12-05T00:00:00.000Z',
+};
+const EMPTY_SCHEMA = JSON.stringify({ jobs: [], payments: [], ratings: [], users: [], pros: [ABEL_SEED] }) + '\n';
 
 let passed = 0;
 let failed = 0;
@@ -104,6 +116,69 @@ async function main() {
     check('second client signup → 201', client2.status === 201, `got ${client2.status}`);
     const client2Token = client2.json && client2.json.token;
 
+    console.log('— phone-only signup + login (ACI-010) —');
+    const phoneOnly = await req('POST', '/api/i-know-a-guy/signup', null, {
+      firstName: 'Phone', lastName: 'Only',
+      phone: '9045550803', password: '1234', confirm: '1234', role: 'client',
+    });
+    check('phone-only signup → 201, email null', phoneOnly.status === 201 && phoneOnly.json && phoneOnly.json.user
+      && phoneOnly.json.user.email === null && phoneOnly.json.user.phone === '9045550803',
+      `got ${phoneOnly.status} ${JSON.stringify(phoneOnly.json)}`);
+
+    const phoneLogin = await req('POST', '/api/i-know-a-guy/login', null, {
+      phone: '9045550803', password: '1234',
+    });
+    check('login by phone → 200 with token', phoneLogin.status === 200 && phoneLogin.json
+      && typeof phoneLogin.json.token === 'string' && phoneLogin.json.token.length > 0,
+      `got ${phoneLogin.status} ${JSON.stringify(phoneLogin.json)}`);
+
+    const dupPhone = await req('POST', '/api/i-know-a-guy/signup', null, {
+      firstName: 'Dup', lastName: 'Phone', email: 'dup-phone@test.local',
+      phone: '9045550803', password: '1234', confirm: '1234', role: 'client',
+    });
+    check('duplicate phone signup → 409', dupPhone.status === 409, `got ${dupPhone.status}`);
+
+    const badPhoneLogin = await req('POST', '/api/i-know-a-guy/login', null, {
+      phone: '9045550803', password: 'wrong',
+    });
+    check('login by phone, wrong password → 401', badPhoneLogin.status === 401,
+      `got ${badPhoneLogin.status}`);
+
+    const emailLogin = await req('POST', '/api/i-know-a-guy/login', null, {
+      email: 'e2e-client@test.local', password: '1234',
+    });
+    check('email login still works → 200 with token', emailLogin.status === 200 && emailLogin.json
+      && typeof emailLogin.json.token === 'string' && emailLogin.json.token.length > 0,
+      `got ${emailLogin.status} ${JSON.stringify(emailLogin.json)}`);
+
+    console.log('— pro directory (ACI-010) —');
+    const pros = await req('GET', '/api/i-know-a-guy/pros', null);
+    check('GET /api/pros lists Abel with verbatim tagline', pros.status === 200 && pros.json && pros.json.pros
+      && pros.json.pros.length === 1 && pros.json.pros[0].name === 'Abel Rodriquez'
+      && pros.json.pros[0].phone === '(904) 525-0954'
+      && pros.json.pros[0].tagline === 'All yuo Need in Quality and Service Guaranteed'
+      && pros.json.pros[0].freeEstimates === true
+      && JSON.stringify(pros.json.pros[0].trades) === JSON.stringify(ABEL_SEED.trades),
+      `got ${pros.status} ${JSON.stringify(pros.json)}`);
+
+    const plumbing = await req('GET', '/api/i-know-a-guy/pros?trade=Plumbing', null);
+    check('?trade=Plumbing returns Abel', plumbing.status === 200 && plumbing.json && plumbing.json.pros
+      && plumbing.json.pros.length === 1 && plumbing.json.pros[0].id === 'p-0001',
+      `got ${plumbing.status} ${JSON.stringify(plumbing.json)}`);
+
+    const roofing = await req('GET', '/api/i-know-a-guy/pros?trade=Roofing', null);
+    check('?trade=Roofing returns empty', roofing.status === 200 && roofing.json && roofing.json.pros
+      && roofing.json.pros.length === 0,
+      `got ${roofing.status} ${JSON.stringify(roofing.json)}`);
+
+    const onePro = await req('GET', '/api/i-know-a-guy/pros/p-0001', null);
+    check('GET /api/pros/p-0001 → 200 Abel', onePro.status === 200 && onePro.json && onePro.json.pro
+      && onePro.json.pro.id === 'p-0001' && onePro.json.pro.name === 'Abel Rodriquez',
+      `got ${onePro.status} ${JSON.stringify(onePro.json)}`);
+
+    const missingPro = await req('GET', '/api/i-know-a-guy/pros/p-9999', null);
+    check('missing pro → 404', missingPro.status === 404, `got ${missingPro.status}`);
+
     console.log('— error cases: roles + cards —');
     const guyPosts = await req('POST', '/api/i-know-a-guy/jobs', guyToken, {
       car: '2021 Honda Accord', service: 'Full Detail', location: '3403 Peach Dr', when: '2026-12-05T10:30',
@@ -191,8 +266,8 @@ async function main() {
 
     const overview = await req('GET', '/api/i-know-a-guy/admin/overview', clientToken);
     const o = overview.json || {};
-    check('admin overview: 3 users (2 clients, 1 guy)', overview.status === 200 && o.users
-      && o.users.total === 3 && o.users.clients === 2 && o.users.guys === 1,
+    check('admin overview: 4 users (3 clients, 1 guy)', overview.status === 200 && o.users
+      && o.users.total === 4 && o.users.clients === 3 && o.users.guys === 1,
       `got ${JSON.stringify(o.users)}`);
     check('admin overview: 2 jobs (1 open, 1 confirmed)', o.jobs && o.jobs.total === 2
       && o.jobs.byStatus && o.jobs.byStatus.open === 1 && o.jobs.byStatus.confirmed === 1,
