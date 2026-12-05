@@ -35,17 +35,9 @@ decline card → 402), plus the ACI-010 cases (pro directory list/filter/one/
 duplicate phone → 409, email login still works), then restores `data/db.json`.
 Exits 0 on pass, 1 on any failure.
 
-## Deploy (Replit)
+## Deploy (Drippy)
 
-Live home is Replit. There is no automated deploy from this environment —
-the Replit connector is not connected, so the live URL comes from a manual
-import (3 steps):
-
-1. In Replit, **Create Repl → Import from GitHub**, paste
-   `https://github.com/the-ai-guy-2k/i-know-a-guy`.
-2. Replit runs `npm install` automatically; the `.replit` file in the repo
-   already sets `run = "npm start"`.
-3. Press **Run**. The app serves on the Repl's URL (port 3000).
+Live home is Drippy: https://taigtsp.duckdns.org/i-know-a-guy/ — deployed on the Droplet at `/opt/i-know-a-guy` (branch `main`), port 3006, systemd service `i-know-a-guy` (enabled, survives restart). Node v20.19.0. nginx proxies `/i-know-a-guy/` and `/api/i-know-a-guy/` to `127.0.0.1:3006` (see `deploy/README.md`; nginx config backed up before edits). Deploy = `git pull --ff-only` on the Droplet + `systemctl restart i-know-a-guy` (ACI-009). The Replit import step is superseded — do not use it.
 
 ## CI
 
