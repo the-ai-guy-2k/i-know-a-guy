@@ -291,6 +291,23 @@
         color: var(--muted);
         margin-top: 2px;
       }
+      .package .pkg-body { flex: 1 1 auto; min-width: 0; }
+      .package .pkg-price {
+        flex: 0 0 auto;
+        font-size: 16px;
+        font-weight: 800;
+        color: var(--gold-strong);
+        white-space: nowrap;
+      }
+      .pkg-group {
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin: 6px 2px 2px;
+      }
+      .pkg-group:first-child { margin-top: 0; }
       .package:has(input:checked) {
         border-color: var(--navy);
         background: var(--option-selected-bg);
@@ -426,7 +443,7 @@
       <!-- Not signed in -->
       <section class="card" id="state-signin" hidden>
         <h1>Sign in to post a job</h1>
-        <p class="message-text">You need a client account to post a detailing job. Sign in, or create an account first — it only takes a minute.</p>
+        <p class="message-text">You need a client account to post a job. Sign in, or create an account first — it only takes a minute.</p>
         <a class="btn btn-gold" href="signup.html">Sign in or create an account</a>
       </section>
 
@@ -451,30 +468,11 @@
           </div>
 
           <div class="field">
-            <span class="group-label" id="service-label">Detailing package</span>
-            <div class="packages" role="radiogroup" aria-labelledby="service-label">
-              <label class="package">
-                <input type="radio" name="service" value="Interior Detail" />
-                <span>
-                  <span class="pkg-name">Interior Detail</span>
-                  <span class="pkg-desc" style="display:block">Vacuum, seats &amp; carpets, dash, console and inside glass.</span>
-                </span>
-              </label>
-              <label class="package">
-                <input type="radio" name="service" value="Exterior Detail" />
-                <span>
-                  <span class="pkg-name">Exterior Detail</span>
-                  <span class="pkg-desc" style="display:block">Hand wash, wax, wheels &amp; tires, outside glass.</span>
-                </span>
-              </label>
-              <label class="package">
-                <input type="radio" name="service" value="Full Detail" checked />
-                <span>
-                  <span class="pkg-name">Full Detail</span>
-                  <span class="pkg-desc" style="display:block">Everything inside and out — the complete reset.</span>
-                </span>
-              </label>
+            <span class="group-label" id="service-label">Service</span>
+            <div class="packages" id="service-list" role="radiogroup" aria-labelledby="service-label">
+              <p class="hint" id="service-loading">Loading services…</p>
             </div>
+            <p class="hint" id="service-error" hidden>Couldn't load the service list — reload the page and try again.</p>
           </div>
 
           <div class="field">
@@ -516,7 +514,7 @@
             <dd id="done-car"></dd>
           </div>
           <div class="row">
-            <dt>Package</dt>
+            <dt>Service</dt>
             <dd id="done-service"></dd>
           </div>
           <div class="row">
@@ -588,6 +586,58 @@
             }
           }).catch(function () {
             show("state-signin");
+          });
+        }
+
+        /* ---------- Services (ACI-011) ---------- */
+        // The service list comes from the server (GET /api/categories) so the
+        // picker always matches the categories the server accepts. Grouped by
+        // lane — Detailing first, then Handyman — each with its test price.
+        // The radio value is the exact category name.
+        function loadServices() {
+          var list = document.getElementById("service-list");
+          var errorNote = document.getElementById("service-error");
+          fetch("/api/i-know-a-guy/categories").then(function (res) {
+            if (!res.ok) throw new Error("categories " + res.status);
+            return res.json();
+          }).then(function (data) {
+            var categories = (data && data.categories) || [];
+            if (!categories.length) throw new Error("no categories");
+            list.innerHTML = "";
+            var lanes = [["detailing", "Detailing"], ["handyman", "Handyman"]];
+            lanes.forEach(function (lane) {
+              var inLane = categories.filter(function (c) { return c.lane === lane[0]; });
+              if (!inLane.length) return;
+              var heading = document.createElement("div");
+              heading.className = "pkg-group";
+              heading.textContent = lane[1];
+              list.appendChild(heading);
+              inLane.forEach(function (c) {
+                var label = document.createElement("label");
+                label.className = "package";
+                var input = document.createElement("input");
+                input.type = "radio";
+                input.name = "service";
+                input.value = c.name;
+                if (c.name === "Full Detail") input.checked = true;
+                var body = document.createElement("span");
+                body.className = "pkg-body";
+                var name = document.createElement("span");
+                name.className = "pkg-name";
+                name.textContent = c.name;
+                body.appendChild(name);
+                var price = document.createElement("span");
+                price.className = "pkg-price";
+                price.textContent = "$" + c.price;
+                label.appendChild(input);
+                label.appendChild(body);
+                label.appendChild(price);
+                list.appendChild(label);
+              });
+            });
+          }).catch(function () {
+            list.innerHTML = "";
+            errorNote.hidden = false;
           });
         }
 
@@ -682,7 +732,7 @@
           var notes = document.getElementById("notes").value.trim();
 
           if (!car) { showError("Add your car — year, make and model, or a short description."); return; }
-          if (!service) { showError("Pick a detailing package."); return; }
+          if (!service) { showError("Pick a service."); return; }
           if (!location) { showError("Add the address where the car will be."); return; }
           if (!date || !time) { showError("Pick a date and time for the job."); return; }
 
@@ -733,6 +783,7 @@
         });
 
         checkSession();
+        loadServices();
       })();
     </script>
   </body>
