@@ -125,6 +125,18 @@ app.get('/api/i-know-a-guy/me', (req, res) => {
 // ---------- pro directory (ACI-010) ----------
 // Public — it is a directory. No token needed.
 
+// GET /api/i-know-a-guy/categories — all services with lane + test price, so
+// the pages (find-a-pro filter, post-job picker) never hardcode the list.
+app.get('/api/i-know-a-guy/categories', (req, res) => {
+  return res.json({
+    categories: store.CATEGORIES.map((c) => ({
+      name: c.name,
+      lane: c.lane,
+      price: store.SERVICE_PRICES[c.name],
+    })),
+  });
+});
+
 // GET /api/i-know-a-guy/pros — lists pros. ?trade=<category name> filters to
 // pros whose trades include it (exact match); unknown trade -> empty list, 200.
 app.get('/api/i-know-a-guy/pros', (req, res) => {
@@ -169,28 +181,38 @@ function requireAuth(req, res, next) {
 }
 
 // POST /api/i-know-a-guy/jobs — signed-in Client only. Creates a job with status "open".
-// Body: { car, service (interior|exterior|full), location, when, notes? }
+// Body: { car, service (any category name, or short form interior|exterior|full), location, when, notes? }
 app.post('/api/i-know-a-guy/jobs', requireAuth, (req, res) => {
   if (req.user.role !== 'client') {
     return res.status(403).json({ error: 'Only clients can post jobs.' });
   }
   const body = req.body || {};
   const car = typeof body.car === 'string' ? body.car.trim() : '';
-  const service = typeof body.service === 'string' ? body.service.trim().toLowerCase() : '';
+  const service = typeof body.service === 'string' ? body.service.trim() : '';
   const location = typeof body.location === 'string' ? body.location.trim() : '';
   const when = typeof body.when === 'string' ? body.when.trim() : '';
   const notes = typeof body.notes === 'string' ? body.notes.trim() : '';
   if (!car || !location || !when) {
     return res.status(400).json({ error: 'Car, location and when are required.' });
   }
-  // Accept the form's package labels ("Interior Detail") or the short forms
-  // ("interior"); store the display label so the confirmation reads cleanly.
-  const serviceKey = service.replace(/\s+detail$/, '');
-  const SERVICE_LABELS = { interior: 'Interior Detail', exterior: 'Exterior Detail', full: 'Full Detail' };
-  if (!Object.prototype.hasOwnProperty.call(SERVICE_LABELS, serviceKey)) {
-    return res.status(400).json({ error: 'Choose a service: interior, exterior, or full detail.' });
+  // Accept any category name (exact, case-insensitive) — detailing or
+  // handyman (ACI-011) — or the short forms ("interior") for backward
+  // compat; store the display label so the confirmation reads cleanly.
+  // The pickup hold uses SERVICE_PRICES[service], so the exact category
+  // name is what makes the handyman hold work.
+  const serviceLower = service.toLowerCase();
+  const category = store.CATEGORIES.find((c) => c.name.toLowerCase() === serviceLower);
+  let serviceLabel;
+  if (category) {
+    serviceLabel = category.name;
+  } else {
+    const serviceKey = serviceLower.replace(/\s+detail$/, '');
+    const SERVICE_LABELS = { interior: 'Interior Detail', exterior: 'Exterior Detail', full: 'Full Detail' };
+    if (!Object.prototype.hasOwnProperty.call(SERVICE_LABELS, serviceKey)) {
+      return res.status(400).json({ error: 'Choose a service from the list.' });
+    }
+    serviceLabel = SERVICE_LABELS[serviceKey];
   }
-  const serviceLabel = SERVICE_LABELS[serviceKey];
   const db = store.load();
   const job = {
     id: nextJobId(db),

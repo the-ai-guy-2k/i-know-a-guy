@@ -278,8 +278,68 @@ async function main() {
     check('admin overview: 1 rating, average 5', o.ratings && o.ratings.total === 1 && o.ratings.average === 5,
       `got ${JSON.stringify(o.ratings)}`);
 
+    console.log('— categories + handyman lane (ACI-011) —');
+    const cats = await req('GET', '/api/i-know-a-guy/categories', null);
+    check('GET /api/categories → 44 with lane + price', cats.status === 200 && cats.json && cats.json.categories
+      && cats.json.categories.length === 44
+      && cats.json.categories.every((c) => typeof c.name === 'string'
+        && (c.lane === 'detailing' || c.lane === 'handyman') && typeof c.price === 'number')
+      && cats.json.categories.filter((c) => c.lane === 'detailing').length === 3
+      && cats.json.categories.filter((c) => c.lane === 'handyman').length === 41,
+      `got ${cats.status} ${JSON.stringify(cats.json && cats.json.categories && cats.json.categories.length)}`);
+
+    const badService = await req('POST', '/api/i-know-a-guy/jobs', clientToken, {
+      car: '2021 Honda Accord', service: 'Moon Landscaping', location: '3403 Peach Dr',
+      when: '2026-12-08T10:00',
+    });
+    check('invalid service → 400', badService.status === 400, `got ${badService.status}`);
+
+    const plumbJob = await req('POST', '/api/i-know-a-guy/jobs', clientToken, {
+      car: 'House — kitchen sink', service: 'Plumbing', location: '3403 Peach Dr',
+      when: '2026-12-08T10:00', notes: 'Leaky kitchen sink.',
+    });
+    check('client posts Plumbing job → 201 open', plumbJob.status === 201 && plumbJob.json && plumbJob.json.job
+      && plumbJob.json.job.status === 'open' && plumbJob.json.job.service === 'Plumbing',
+      `got ${plumbJob.status} ${JSON.stringify(plumbJob.json)}`);
+    const plumbId = plumbJob.json && plumbJob.json.job && plumbJob.json.job.id;
+
+    const plumbPickup = await req('POST', `/api/i-know-a-guy/jobs/${plumbId}/pickup`, guyToken);
+    check('guy picks up Plumbing job → 200, hold $99', plumbPickup.status === 200 && plumbPickup.json && plumbPickup.json.job
+      && plumbPickup.json.job.status === 'accepted' && plumbPickup.json.payment
+      && plumbPickup.json.payment.status === 'held' && plumbPickup.json.payment.amount === 99,
+      `got ${plumbPickup.status} ${JSON.stringify(plumbPickup.json && plumbPickup.json.payment)}`);
+
+    const plumbDone = await req('POST', `/api/i-know-a-guy/jobs/${plumbId}/complete`, guyToken);
+    check('guy marks Plumbing job done → 200 completed', plumbDone.status === 200 && plumbDone.json && plumbDone.json.job
+      && plumbDone.json.job.status === 'completed', `got ${plumbDone.status}`);
+
+    const plumbConfirmed = await req('POST', `/api/i-know-a-guy/jobs/${plumbId}/confirm`, clientToken);
+    check('client confirms Plumbing job → 200 confirmed', plumbConfirmed.status === 200 && plumbConfirmed.json && plumbConfirmed.json.job
+      && plumbConfirmed.json.job.status === 'confirmed' && plumbConfirmed.json.payment
+      && plumbConfirmed.json.payment.status === 'released' && !!plumbConfirmed.json.payment.releasedAt,
+      `got ${plumbConfirmed.status} ${JSON.stringify(plumbConfirmed.json && plumbConfirmed.json.payment)}`);
+    const plumbPayment = await req('GET', `/api/i-know-a-guy/payments/job/${plumbId}`, clientToken);
+    check('Plumbing payment released $99', plumbPayment.status === 200 && plumbPayment.json && plumbPayment.json.payment
+      && plumbPayment.json.payment.status === 'released' && plumbPayment.json.payment.amount === 99,
+      `got ${plumbPayment.status} ${JSON.stringify(plumbPayment.json)}`);
+
+    const roofJob = await req('POST', '/api/i-know-a-guy/jobs', clientToken, {
+      car: 'House — roof', service: 'Roofing', location: '3403 Peach Dr',
+      when: '2026-12-09T09:00', notes: 'Missing shingles.',
+    });
+    check('client posts Roofing job → 201 open', roofJob.status === 201 && roofJob.json && roofJob.json.job
+      && roofJob.json.job.status === 'open' && roofJob.json.job.service === 'Roofing',
+      `got ${roofJob.status} ${JSON.stringify(roofJob.json)}`);
+    const roofId = roofJob.json && roofJob.json.job && roofJob.json.job.id;
+
+    const roofPickup = await req('POST', `/api/i-know-a-guy/jobs/${roofId}/pickup`, guyToken);
+    check('guy picks up Roofing job → 200, hold $149', roofPickup.status === 200 && roofPickup.json && roofPickup.json.job
+      && roofPickup.json.job.status === 'accepted' && roofPickup.json.payment
+      && roofPickup.json.payment.status === 'held' && roofPickup.json.payment.amount === 149,
+      `got ${roofPickup.status} ${JSON.stringify(roofPickup.json && roofPickup.json.payment)}`);
+
     console.log('— pages load —');
-    for (const page of ['/', '/signup.html', '/post-job.html', '/browse.html', '/my-jobs.html', '/payment.html', '/admin.html']) {
+    for (const page of ['/', '/signup.html', '/post-job.html', '/browse.html', '/my-jobs.html', '/payment.html', '/admin.html', '/find-a-pro.html']) {
       const res = await fetch(BASE + page);
       check(`GET ${page} → 200`, res.status === 200, `got ${res.status}`);
     }

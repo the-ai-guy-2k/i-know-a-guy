@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <!-- Empty inline icon: stops the browser fetching /favicon.ico, which
+         lives outside the artifact's routes and 404s. -->
+    <link rel="icon" href="data:," />
+    <title>I Know A Guy — Find a Pro</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --navy: #182941;
+        --gold: #CDA140;
+        --bg: #f4f6f8;
+        --surface: #ffffff;
+        --ink: #182941;
+        --muted: #5b6b7f;
+        --line: #dde3ea;
+        --chip-bg: #edf1f5;
+        --chip-ink: #33465e;
+        --accent: #9a7a24;
+        --shadow: 0 1px 2px rgba(24, 41, 65, 0.06), 0 4px 16px rgba(24, 41, 65, 0.06);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d1622;
+          --surface: #182941;
+          --ink: #eef2f7;
+          --muted: #9db0c4;
+          --line: #2d4258;
+          --chip-bg: #22354f;
+          --chip-ink: #cfdce9;
+          --accent: #CDA140;
+          --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 16px rgba(0, 0, 0, 0.3);
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        -webkit-font-smoothing: antialiased;
+        line-height: 1.45;
+      }
+      a { color: var(--accent); }
+
+      /* ---------- Brand header ---------- */
+      .brand {
+        background: var(--navy);
+        color: #fff;
+      }
+      .brand-inner {
+        max-width: 640px;
+        margin: 0 auto;
+        padding: 14px 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .brand-mark { flex: none; display: block; }
+      .wordmark {
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        color: #fff;
+      }
+      .wordmark .gold { color: var(--gold); }
+
+      /* ---------- Layout ---------- */
+      .wrap {
+        max-width: 640px;
+        margin: 0 auto;
+        padding: 24px 20px 8px;
+      }
+      h1 {
+        font-size: 26px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        margin: 0 0 18px;
+      }
+
+      /* ---------- Filter ---------- */
+      .filter-row { margin-bottom: 18px; }
+      .filter-row label {
+        display: block;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+      .filter-row select {
+        width: 100%;
+        min-height: 44px;
+        padding: 10px 12px;
+        font: inherit;
+        font-size: 16px;
+        color: var(--ink);
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23CDA140' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 14px center;
+      }
+      .filter-row select:focus-visible {
+        outline: 2px solid var(--gold);
+        outline-offset: 1px;
+      }
+
+      /* ---------- Status ---------- */
+      .status {
+        margin: 0 0 14px;
+        font-size: 15px;
+        color: var(--muted);
+        min-height: 1.45em;
+      }
+      .status:empty { margin: 0; min-height: 0; }
+      .status.error { color: #b3261e; }
+      @media (prefers-color-scheme: dark) {
+        .status.error { color: #f2b8b5; }
+      }
+      .empty {
+        margin: 8px 0 0;
+        font-size: 15px;
+        color: var(--muted);
+      }
+
+      /* ---------- Pro cards ---------- */
+      .pro-list { display: grid; gap: 12px; }
+      .pro-card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        box-shadow: var(--shadow);
+        padding: 16px 18px;
+        cursor: pointer;
+      }
+      .pro-card:hover { border-color: var(--gold); }
+      .pro-card:focus-visible {
+        outline: 2px solid var(--gold);
+        outline-offset: 2px;
+      }
+      .pro-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .pro-name {
+        font-size: 17px;
+        font-weight: 700;
+        margin: 0;
+      }
+      .badge {
+        flex: none;
+        background: var(--gold);
+        color: #182941;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 3px 9px;
+        border-radius: 999px;
+        white-space: nowrap;
+      }
+      .pro-tagline {
+        margin: 6px 0 0;
+        font-size: 15px;
+        color: var(--muted);
+      }
+      .pro-phone {
+        display: inline-block;
+        margin-top: 10px;
+        font-size: 15px;
+        font-weight: 500;
+        text-decoration: none;
+        padding: 4px 0;
+      }
+      .pro-phone:hover { text-decoration: underline; }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 12px;
+      }
+      .chip {
+        background: var(--chip-bg);
+        color: var(--chip-ink);
+        font-size: 13px;
+        font-weight: 500;
+        padding: 4px 10px;
+        border-radius: 999px;
+      }
+
+      /* ---------- Detail view ---------- */
+      .back-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 44px;
+        padding: 8px 4px;
+        margin-bottom: 10px;
+        font: inherit;
+        font-size: 15px;
+        font-weight: 500;
+        color: var(--accent);
+        background: none;
+        border: none;
+        cursor: pointer;
+      }
+      .back-btn:focus-visible {
+        outline: 2px solid var(--gold);
+        outline-offset: 2px;
+      }
+      .detail-card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        box-shadow: var(--shadow);
+        padding: 20px;
+        cursor: default;
+      }
+      .detail-card .pro-name { font-size: 22px; }
+      .detail-card .pro-tagline { font-size: 16px; }
+      .detail-card .pro-phone { font-size: 17px; }
+
+      /* ---------- Footer ---------- */
+      .foot {
+        max-width: 640px;
+        margin: 0 auto;
+        padding: 18px 20px 32px;
+      }
+      .foot nav a {
+        display: inline-block;
+        padding: 10px 2px;
+        font-size: 15px;
+        font-weight: 500;
+        text-decoration: none;
+      }
+      .foot nav a:hover { text-decoration: underline; }
+    </style>
+  </head>
+  <body>
+    <header class="brand">
+      <div class="brand-inner">
+        <svg class="brand-mark" width="36" height="22" viewBox="0 0 48 30" fill="none" stroke="#CDA140" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 21v-2.2c0-1 .5-1.9 1.4-2.4L10 13.6C11.6 9.9 14.3 7 18 7h9.5c3 0 5.4 1.3 7.4 3.7l3.4 4.1 3.9 1.4c1.1.4 1.8 1.4 1.8 2.6V21" />
+          <path d="M4 21h40" />
+          <path d="M17.5 7v6.5M30 7v6.5M10.2 13.6h28" stroke-width="1.6" />
+          <circle cx="13" cy="21" r="3.4" />
+          <circle cx="35" cy="21" r="3.4" />
+        </svg>
+        <span class="wordmark">I Know A <span class="gold">Guy</span></span>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <h1>Find a Pro</h1>
+
+      <section id="list-view">
+        <div class="filter-row">
+          <label for="trade-filter">Trade</label>
+          <select id="trade-filter">
+            <option value="">All trades</option>
+          </select>
+        </div>
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+        <div id="pro-list" class="pro-list"></div>
+        <p id="empty" class="empty" hidden>No pros listed for this trade yet.</p>
+      </section>
+
+      <section id="detail-view" hidden>
+        <button id="back-btn" class="back-btn" type="button">&larr; Back to all pros</button>
+        <div id="pro-detail"></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <nav><a href="./">Home</a></nav>
+    </footer>
+
+    <script>
+      (function () {
+        var API = '/api/i-know-a-guy';
+
+        var filterEl = document.getElementById('trade-filter');
+        var statusEl = document.getElementById('status');
+        var listEl = document.getElementById('pro-list');
+        var emptyEl = document.getElementById('empty');
+        var listView = document.getElementById('list-view');
+        var detailView = document.getElementById('detail-view');
+        var detailEl = document.getElementById('pro-detail');
+        var backBtn = document.getElementById('back-btn');
+
+        function setStatus(text, isError) {
+          statusEl.textContent = text || '';
+          statusEl.className = isError ? 'status error' : 'status';
+        }
+
+        function getJSON(url) {
+          return fetch(url).then(function (res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+          });
+        }
+
+        function asList(data, key) {
+          if (Array.isArray(data)) return data;
+          if (data && Array.isArray(data[key])) return data[key];
+          return [];
+        }
+
+        function categoryName(cat) {
+          if (typeof cat === 'string') return cat;
+          if (cat && typeof cat.name === 'string') return cat.name;
+          return '';
+        }
+
+        function el(tag, className, text) {
+          var node = document.createElement(tag);
+          if (className) node.className = className;
+          if (text != null) node.textContent = text;
+          return node;
+        }
+
+        function buildCard(pro, isDetail) {
+          var card = el('article', isDetail ? 'detail-card' : 'pro-card');
+
+          var top = el('div', 'pro-top');
+          top.appendChild(el('h2', 'pro-name', pro.name || ''));
+          if (pro.freeEstimates) {
+            top.appendChild(el('span', 'badge', 'Free estimates'));
+          }
+          card.appendChild(top);
+
+          if (pro.tagline) {
+            card.appendChild(el('p', 'pro-tagline', pro.tagline));
+          }
+
+          if (pro.phone) {
+            var phone = el('a', 'pro-phone', pro.phone);
+            phone.href = 'tel:' + String(pro.phone).replace(/[^+\d]/g, '');
+            phone.addEventListener('click', function (ev) { ev.stopPropagation(); });
+            card.appendChild(phone);
+          }
+
+          var trades = Array.isArray(pro.trades) ? pro.trades : [];
+          if (trades.length) {
+            var chips = el('div', 'chips');
+            trades.forEach(function (trade) {
+              chips.appendChild(el('span', 'chip', trade));
+            });
+            card.appendChild(chips);
+          }
+
+          if (!isDetail) {
+            card.setAttribute('tabindex', '0');
+            card.setAttribute('role', 'button');
+            card.setAttribute('aria-label', 'View details for ' + (pro.name || 'pro'));
+            card.addEventListener('click', function () { showDetail(pro); });
+            card.addEventListener('keydown', function (ev) {
+              if (ev.key === 'Enter' || ev.key === ' ') {
+                ev.preventDefault();
+                showDetail(pro);
+              }
+            });
+          }
+
+          return card;
+        }
+
+        function renderPros(pros) {
+          listEl.innerHTML = '';
+          pros.forEach(function (pro) {
+            listEl.appendChild(buildCard(pro, false));
+          });
+          emptyEl.hidden = pros.length > 0;
+        }
+
+        function loadPros(trade) {
+          setStatus('Loading…');
+          emptyEl.hidden = true;
+          var url = API + '/pros';
+          if (trade) url += '?trade=' + encodeURIComponent(trade);
+          return getJSON(url).then(function (data) {
+            setStatus('');
+            renderPros(asList(data, 'pros'));
+          }).catch(function () {
+            setStatus('The directory couldn\u2019t be reached. Please try again later.', true);
+            listEl.innerHTML = '';
+            emptyEl.hidden = true;
+          });
+        }
+
+        function loadCategories() {
+          return getJSON(API + '/categories').then(function (data) {
+            asList(data, 'categories').forEach(function (cat) {
+              var name = categoryName(cat);
+              if (!name) return;
+              var opt = document.createElement('option');
+              opt.value = name;
+              opt.textContent = name;
+              filterEl.appendChild(opt);
+            });
+          }).catch(function () {
+            /* Filter keeps just "All trades"; the pros load reports any outage. */
+          });
+        }
+
+        function showDetail(pro) {
+          detailEl.innerHTML = '';
+          detailEl.appendChild(buildCard(pro, true));
+          listView.hidden = true;
+          detailView.hidden = false;
+          backBtn.focus();
+          window.scrollTo(0, 0);
+        }
+
+        function showList() {
+          detailView.hidden = true;
+          listView.hidden = false;
+          filterEl.focus();
+        }
+
+        filterEl.addEventListener('change', function () {
+          loadPros(filterEl.value);
+        });
+        backBtn.addEventListener('click', showList);
+
+        loadCategories();
+        loadPros('');
+      })();
+    </script>
+  </body>
+</html>

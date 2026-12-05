@@ -75,3 +75,9 @@ workflow files with the current token.
 - First pro: Abel Rodriquez, (904) 525-0954, free estimates, tagline "All yuo Need in Quality and Service Guaranteed" (verbatim as printed). Trades: A/C Repair & Installation, Remodeling, Plumbing, Electrical, Welding, Granite, Fences, Floors, Concrete, Pavers, Bathroom Remodeling, Kitchen Remodeling.
 - Categories: 44 in `CATEGORIES` (`src/services/ikagStore.js`) — 3 detailing + 12 Abel trades + 29 Angi category names (names only, no Angi copy text). Every category has a test price in `SERVICE_PRICES`.
 - Phone-only signup: email is optional at signup; login accepts email or phone. Phone must be unique across users.
+
+## Find-a-pro + handyman lane (ACI-011)
+
+- `public/find-a-pro.html` — client-facing directory: pro cards (name, phone, verbatim tagline, trades as chips, free-estimates badge), a category filter dropdown fed by `GET /api/i-know-a-guy/categories`, click a card for the pro's full detail. Empty result: "No pros listed for this trade yet." Linked from the home page nav.
+- `GET /api/i-know-a-guy/categories` (public) — all 44 services with lane (`detailing` / `handyman`) + test price. The find-a-pro filter and the post-job picker both fetch it; the list is never hardcoded in a page.
+- Job posting accepts ANY category name (exact, case-insensitive) — detailing or handyman — plus the short forms interior/exterior/full for backward compat. Invalid service → 400. The hold at pickup is `SERVICE_PRICES[service]` (Plumbing $99, Roofing $149), released at confirm — same mechanism as detailing.
